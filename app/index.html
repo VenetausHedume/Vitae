@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VITAE — Live Well, Simply</title>
+<script>if(localStorage.getItem("vitae-theme")==="light")document.documentElement.classList.add("light")</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --coral:#E05C42;--coral-lt:#F07460;--coral-dk:#C44830;
+  --black:#0C0B09;--dark:#141210;--card:#1A1814;
+  --gold:#C9A84C;--gold-lt:#E8C96A;
+  --white:#FFFAF5;--white-dim:#F5EDE0;
+  --muted:rgba(255,250,245,.45);--border:rgba(255,250,245,.1);
+  --radius:18px;--radius-lg:28px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+
+.cursor{position:fixed;width:12px;height:12px;background:var(--coral);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--coral-lt);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .15s,height .15s,border-color .2s;opacity:.5}
+.cursor.hover{width:20px;height:20px;background:var(--gold)}
+.cursor-ring.hover{width:52px;height:52px;border-color:var(--gold);opacity:.7}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 3.5rem;transition:background .4s}
+nav.scrolled{background:rgba(12,11,9,.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--white);text-decoration:none}
+.nav-logo span{color:var(--coral);font-style:italic}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:var(--coral);color:var(--white);font-size:.72rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:.65rem 1.8rem;border-radius:50px;text-decoration:none;border:none;cursor:pointer;transition:transform .3s,box-shadow .3s;display:inline-block}
+.nav-cta:hover{transform:scale(1.07);box-shadow:0 6px 28px rgba(224,92,66,.45)}
+
+.blob{position:absolute;border-radius:50%;pointer-events:none;filter:blur(80px);opacity:.3}
+.blob.b1{width:520px;height:520px;top:-100px;right:-80px;background:radial-gradient(circle,var(--coral) 0%,transparent 70%);animation:floatBlob 12s ease-in-out infinite}
+.blob.b2{width:350px;height:350px;bottom:-60px;left:-60px;background:radial-gradient(circle,var(--gold) 0%,transparent 70%);animation:floatBlob 9s ease-in-out infinite reverse}
+.blob.b3{width:280px;height:280px;top:45%;left:42%;background:radial-gradient(circle,var(--coral-lt) 0%,transparent 70%);animation:floatBlob 15s ease-in-out infinite 3s;opacity:.12}
+@keyframes floatBlob{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,-20px) scale(1.05)}66%{transform:translate(-15px,15px) scale(.97)}}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 3.5rem;position:relative;overflow:hidden}
+.hero-eyebrow{font-size:.67rem;letter-spacing:.45em;text-transform:uppercase;color:var(--coral-lt);margin-bottom:1.5rem;animation:fadeUp 1s ease both;display:flex;align-items:center;gap:.8rem}
+.hero-eyebrow::before{content:'';width:32px;height:2px;background:var(--coral);border-radius:2px}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,9vw,8.5rem);font-weight:700;line-height:.95;letter-spacing:-.02em;max-width:820px;animation:fadeUp 1s .15s ease both}
+.hero-title em{font-style:italic;color:var(--coral)}
+.hero-title .white-stroke{-webkit-text-stroke:2px rgba(255,250,245,.7);color:transparent}
+.hero-sub{margin-top:2rem;max-width:500px;font-size:.92rem;line-height:1.85;color:var(--muted);animation:fadeUp 1s .3s ease both}
+.hero-sub strong{color:var(--white-dim);font-weight:500}
+
+.hero-pill-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem;animation:fadeUp 1s .45s ease both}
+.hero-pill{background:rgba(255,250,245,.05);border:1px solid var(--border);border-radius:50px;padding:.45rem 1.1rem;font-size:.7rem;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:.5rem;transition:all .3s;cursor:default}
+.hero-pill svg{color:var(--coral);width:13px;height:13px}
+.hero-pill:hover{background:rgba(224,92,66,.12);border-color:rgba(224,92,66,.4);color:var(--white)}
+
+.hero-actions{margin-top:2.5rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;animation:fadeUp 1s .6s ease both}
+
+.btn-primary{background:var(--coral);color:var(--white);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:.9rem 2.4rem;border-radius:50px;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.7rem;transition:transform .3s,box-shadow .3s,padding .3s;position:relative;overflow:hidden;white-space:nowrap}
+.btn-primary .btn-label{transition:transform .3s}
+.btn-primary .btn-surprise{display:flex;align-items:center;max-width:0;opacity:0;overflow:hidden;transition:max-width .4s cubic-bezier(.34,1.56,.64,1),opacity .3s,transform .3s;transform:scale(0) rotate(-30deg)}
+.btn-primary:hover{transform:scale(1.06);box-shadow:0 10px 35px rgba(224,92,66,.5);padding-right:1.8rem}
+.btn-primary:hover .btn-surprise{max-width:30px;opacity:1;transform:scale(1) rotate(0deg)}
+
+.btn-ghost{color:var(--white);font-size:.78rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.8rem;border:1.5px solid var(--border);border-radius:50px;transition:all .3s;cursor:pointer}
+.btn-ghost:hover{border-color:rgba(255,250,245,.4);background:rgba(255,250,245,.05);gap:.9rem}
+.btn-ghost svg{width:15px;height:15px}
+
+.hero-scroll-hint{position:absolute;bottom:2rem;left:3.5rem;font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.8rem;animation:fadeUp 1s .9s ease both}
+.scroll-dot{width:7px;height:7px;background:var(--coral);border-radius:50%;animation:bounceDot 2s ease-in-out infinite}
+@keyframes bounceDot{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+.divider{height:1px;background:linear-gradient(to right,transparent,rgba(255,250,245,.1),transparent);margin:0 3.5rem}
+
+.section{padding:7rem 3.5rem;position:relative}
+.section-tag{font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;color:var(--coral);margin-bottom:.9rem;display:flex;align-items:center;gap:.7rem}
+.section-tag::after{content:'';flex:0 0 28px;height:1.5px;background:var(--coral);border-radius:2px}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4.5vw,4rem);font-weight:700;line-height:1.1;margin-bottom:1rem}
+.section-title em{color:var(--coral);font-style:italic}
+
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.5rem;margin-top:4rem}
+.step{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem 2rem;position:relative;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s;cursor:default}
+.step::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(224,92,66,.1),transparent 60%);opacity:0;transition:opacity .35s}
+.step:hover{transform:translateY(-8px);border-color:rgba(224,92,66,.4);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.step:hover::before{opacity:1}
+.step-num{font-family:'Playfair Display',serif;font-size:5rem;font-weight:700;line-height:1;color:rgba(255,250,245,.04);position:absolute;top:.8rem;right:1.5rem;transition:color .35s}
+.step:hover .step-num{color:rgba(224,92,66,.08)}
+.step-icon-wrap{width:52px;height:52px;border-radius:14px;background:rgba(224,92,66,.15);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;color:var(--coral);transition:background .35s,transform .35s}
+.step-icon-wrap svg{width:22px;height:22px}
+.step:hover .step-icon-wrap{background:rgba(224,92,66,.28);transform:scale(1.1) rotate(-5deg)}
+.step-title{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;margin-bottom:.7rem;color:var(--white)}
+.step-desc{font-size:.76rem;line-height:1.85;color:var(--muted)}
+
+.features-layout{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;margin-top:5rem}
+.feature-list{display:flex;flex-direction:column}
+.feat-item{padding:1.6rem 0;border-bottom:1px solid var(--border);cursor:default;transition:padding-left .3s}
+.feat-item:first-child{border-top:1px solid var(--border)}
+.feat-item:hover{padding-left:.8rem}
+.feat-header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.feat-icon-sm{width:34px;height:34px;border-radius:10px;background:rgba(224,92,66,.12);display:flex;align-items:center;justify-content:center;color:var(--coral);flex-shrink:0;transition:background .3s,transform .3s}
+.feat-icon-sm svg{width:15px;height:15px}
+.feat-item:hover .feat-icon-sm{background:rgba(224,92,66,.25);transform:rotate(-8deg)}
+.feat-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--white);flex:1}
+.feat-plus{color:var(--muted);font-size:1.4rem;font-weight:300;line-height:1;transition:transform .3s,color .3s}
+.feat-item:hover .feat-plus{transform:rotate(45deg);color:var(--coral)}
+.feat-desc{font-size:.73rem;line-height:1.9;color:var(--muted);margin-top:.6rem;max-height:0;overflow:hidden;transition:max-height .4s ease}
+.feat-item:hover .feat-desc{max-height:80px}
+
+.feature-visual{border-radius:var(--radius-lg);background:var(--card);border:1px solid var(--border);aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;position:relative;overflow:hidden}
+.feature-visual::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(224,92,66,.1),transparent 60%)}
+.plate-wrap{position:relative;width:200px;height:200px}
+.p-ring{position:absolute;border-radius:50%;border:1.5px solid}
+.p-ring.r1{inset:0;border-color:rgba(224,92,66,.5);animation:spin 18s linear infinite}
+.p-ring.r2{inset:14px;border-color:rgba(224,92,66,.3);animation:spin 12s linear infinite reverse}
+.p-ring.r3{inset:30px;border-color:rgba(201,168,76,.2)}
+.p-ring.r4{inset:46px;border-color:rgba(224,92,66,.15);animation:spin 25s linear infinite}
+.p-center{position:absolute;inset:60px;border-radius:50%;background:radial-gradient(circle,rgba(224,92,66,.2),rgba(201,168,76,.1),transparent);display:flex;align-items:center;justify-content:center;color:var(--coral)}
+.p-center svg{width:40px;height:40px}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.fv-label{font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;color:var(--muted);position:relative}
+
+.philosophy{max-width:720px;margin:0 auto;text-align:center;padding:8rem 3.5rem}
+.quote-mark{font-family:'Playfair Display',serif;font-size:6rem;line-height:.5;color:var(--coral);opacity:.35;display:block;margin-bottom:1rem}
+.quote-text{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3.5vw,2.9rem);font-weight:700;line-height:1.35;margin-bottom:1.8rem}
+.quote-text em{color:var(--coral);font-style:italic}
+.quote-attr{font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--muted)}
+
+.pillars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:5rem}
+.pillar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:3rem 2.2rem;position:relative;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s;cursor:default}
+.pillar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(to right,var(--coral),var(--gold));transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.pillar:hover{transform:translateY(-8px);border-color:rgba(224,92,66,.35);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.pillar:hover::after{transform:scaleX(1)}
+.pillar-icon-wrap{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,rgba(224,92,66,.2),rgba(201,168,76,.1));display:flex;align-items:center;justify-content:center;margin-bottom:1.8rem;color:var(--coral);transition:transform .35s}
+.pillar-icon-wrap svg{width:28px;height:28px}
+.pillar:hover .pillar-icon-wrap{transform:scale(1.15) rotate(-8deg)}
+.pillar-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:.9rem;color:var(--white)}
+.pillar-text{font-size:.76rem;line-height:1.9;color:var(--muted)}
+
+/* CTA SECTION */
+.cta-section{padding:7rem 3.5rem;text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(224,92,66,.08),transparent 60%)}
+.cta-badge{display:inline-flex;align-items:center;gap:.6rem;background:rgba(224,92,66,.12);border:1px solid rgba(224,92,66,.25);border-radius:50px;padding:.45rem 1.2rem;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--coral-lt);margin-bottom:2rem}
+.cta-badge-dot{width:6px;height:6px;background:var(--coral);border-radius:50%;animation:bounceDot 2s infinite}
+.cta-heading{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,5rem);font-weight:700;line-height:1.05;margin-bottom:1.5rem}
+.cta-heading em{color:var(--coral);font-style:italic}
+.cta-sub{font-size:.88rem;color:var(--muted);line-height:1.8;max-width:480px;margin:0 auto 3rem}
+.cta-btns{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap}
+
+footer{padding:3.5rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--muted)}
+.footer-logo span{color:var(--coral)}
+.footer-links{display:flex;gap:2rem;list-style:none}
+.footer-links a{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s}
+.footer-links a:hover{color:var(--coral)}
+.footer-copy{font-size:.62rem;color:rgba(255,250,245,.25)}
+
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .75s ease,transform .75s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+.particle{position:absolute;pointer-events:none;opacity:0;animation:floatP var(--dur,8s) var(--del,0s) ease-in-out infinite}
+@keyframes floatP{0%{opacity:0;transform:translateY(60px) rotate(0)}10%{opacity:.4}90%{opacity:.4}100%{opacity:0;transform:translateY(-130px) rotate(360deg)}}
+
+/* ── FEATURE VISUAL — live mini-dashboard ─────────────────────────── */
+.feature-visual{border-radius:var(--radius-lg);background:var(--card);border:1px solid var(--border);padding:2rem;display:flex;flex-direction:column;gap:1.4rem;position:relative;overflow:hidden}
+.feature-visual::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(224,92,66,.09),transparent 60%);pointer-events:none}
+.fv-section-label{font-size:.55rem;letter-spacing:.35em;text-transform:uppercase;color:var(--coral-lt);margin-bottom:.2rem;display:flex;align-items:center;gap:.5rem}
+.fv-section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+/* mini bar chart */
+.fv-bars{display:flex;align-items:flex-end;gap:5px;height:64px}
+.fv-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.fv-bar-track{width:100%;height:52px;background:rgba(255,250,245,.06);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.fv-bar-fill{width:100%;border-radius:4px;transition:height 1.4s cubic-bezier(.34,1.2,.64,1)}
+.fv-bar-lbl{font-size:.46rem;letter-spacing:.05em;color:var(--muted)}
+/* macro bars */
+.fv-macro-row{display:flex;flex-direction:column;gap:.5rem}
+.fv-macro-item{display:flex;align-items:center;gap:.6rem;font-size:.65rem}
+.fv-macro-name{width:52px;color:var(--muted);flex-shrink:0}
+.fv-macro-track{flex:1;height:5px;background:rgba(255,250,245,.07);border-radius:5px;overflow:hidden}
+.fv-macro-fill{height:100%;border-radius:5px;transition:width 1.5s cubic-bezier(.34,1.2,.64,1)}
+.fv-macro-val{font-size:.62rem;font-weight:600;color:var(--white);width:28px;text-align:right}
+/* weight sparkline */
+.fv-spark{width:100%;height:48px;overflow:visible}
+.fv-spark-line{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:300;stroke-dashoffset:300}
+.fv-spark-line.animate{animation:sparkDraw 1.2s .5s ease forwards}
+@keyframes sparkDraw{to{stroke-dashoffset:0}}
+.fv-spark-area{fill:url(#sparkGrad);opacity:.25}
+
+/* ── PROGRESS PREVIEW SECTION (new, index.html) ───────────────────── */
+.progress-preview{padding:7rem 3.5rem;position:relative}
+.pp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:4rem}
+.pp-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;position:relative;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
+.pp-card:hover{transform:translateY(-6px);border-color:rgba(224,92,66,.35);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.pp-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(224,92,66,.07),transparent 60%);opacity:0;transition:opacity .35s;pointer-events:none}
+.pp-card:hover::before{opacity:1}
+.pp-label{font-size:.55rem;letter-spacing:.35em;text-transform:uppercase;color:var(--coral);margin-bottom:.4rem}
+.pp-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:1.2rem}
+/* bar chart inside pp */
+.pp-bars{display:flex;align-items:flex-end;gap:4px;height:60px;margin-bottom:.6rem}
+.pp-bar-col{flex:1;height:100%;background:rgba(255,250,245,.06);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.pp-bar-fill{width:100%;border-radius:4px;transition:height 1.6s cubic-bezier(.34,1.2,.64,1)}
+.pp-bar-labels{display:flex;justify-content:space-between;font-size:.48rem;color:var(--muted)}
+/* donut */
+.pp-donut-wrap{display:flex;align-items:center;gap:1.2rem}
+.pp-donut-legend{display:flex;flex-direction:column;gap:.45rem;font-size:.65rem}
+.pp-legend-dot{display:flex;align-items:center;gap:.45rem}
+.pp-legend-dot span:first-child{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+/* weight line */
+.pp-weight-svg{width:100%;height:60px;overflow:visible;margin-bottom:.5rem}
+.pp-wline{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:280;stroke-dashoffset:280}
+.pp-wline.animate{animation:ppWDraw 1.3s .3s ease forwards}
+@keyframes ppWDraw{to{stroke-dashoffset:0}}
+.pp-warea{fill:url(#ppWGrad);opacity:.2}
+
+/* tilt effect on step cards */
+.step{transform-style:preserve-3d}
+
+@media(max-width:900px){
+  nav{padding:1.2rem 2rem}.nav-links{display:none}
+  .hero,.section,.cta-section,.progress-preview{padding-left:2rem;padding-right:2rem}
+  .features-layout{grid-template-columns:1fr}.feature-visual{aspect-ratio:unset}
+  .pillars-grid{grid-template-columns:1fr}
+  .pp-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;text-align:center}
+  .divider{margin:0 2rem}
+}
+@media(max-width:600px){.steps-grid{grid-template-columns:1fr}}
+
+/* ── THEME TOGGLE BUTTON ── */
+.theme-toggle{
+  position:fixed;bottom:1.8rem;right:1.8rem;z-index:9990;
+  width:50px;height:50px;border-radius:50%;
+  background:var(--coral);border:2px solid rgba(255,255,255,.25);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 24px rgba(0,0,0,.28);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,background .4s;
+}
+.theme-toggle:hover{transform:scale(1.15) rotate(10deg);box-shadow:0 8px 32px rgba(0,0,0,.32)}
+.theme-toggle .tt-moon,.theme-toggle .tt-sun{
+  position:absolute;transition:opacity .3s,transform .4s cubic-bezier(.34,1.56,.64,1);
+}
+.theme-toggle .tt-moon{opacity:1;transform:rotate(0) scale(1)}
+.theme-toggle .tt-sun{opacity:0;transform:rotate(80deg) scale(.5)}
+html.light .theme-toggle .tt-moon{opacity:0;transform:rotate(-80deg) scale(.5)}
+html.light .theme-toggle .tt-sun{opacity:1;transform:rotate(0) scale(1)}
+html.light .theme-toggle{
+  background:var(--coral);
+  border-color:rgba(255,255,255,.35);
+  box-shadow:0 4px 24px rgba(224,92,66,.35);
+}
+html.light .theme-toggle:hover{box-shadow:0 8px 32px rgba(224,92,66,.45)}
+
+/* ══════════════════════════════════════════════
+   LIGHT MODE  (html.light)
+   Warm cream/parchment bg — keeps orange/coral
+   accent — deep charcoal text. Same soul as dark.
+══════════════════════════════════════════════ */
+html.light{
+  --black:#FAF7F2;
+  --dark:#F2EDE4;
+  --card:#FFFFFF;
+  --card2:#FDF9F4;
+  --coral:#E05C42;
+  --coral-lt:#F07460;
+  --coral-dk:#C44830;
+  --gold:#C9A84C;
+  --gold-lt:#E8C96A;
+  --green:#4CAF7D;
+  --green-lt:#69D49A;
+  --white:#1C1814;
+  --white-dim:#2E261E;
+  --muted:rgba(28,24,20,.46);
+  --border:rgba(28,24,20,.1);
+  --radius:18px;--radius-lg:26px;
+}
+
+/* ── Body: warm cream, deep charcoal text ── */
+html.light body{
+  background:#FAF7F2;
+  color:#1C1814;
+}
+
+/* ── Cursor: keep coral accent ── */
+html.light .cursor{background:var(--coral)}
+html.light .cursor-ring{border-color:var(--coral-lt);opacity:.5}
+html.light .cursor.hover{background:var(--gold)}
+html.light .cursor-ring.hover{border-color:var(--gold);opacity:.7}
+
+/* ── Nav ── */
+html.light nav,
+html.light .topnav{
+  background:rgba(250,247,242,.96);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(28,24,20,.1);
+}
+html.light .nav-logo,html.light .tn-logo{color:#1C1814}
+html.light .nav-logo span,html.light .tn-logo span{color:var(--coral);font-style:italic}
+html.light .nav-links a,html.light .tn-tab{color:rgba(28,24,20,.45)}
+html.light .nav-links a:hover,html.light .tn-tab:hover{color:#1C1814;background:rgba(224,92,66,.06)}
+html.light .tn-tab.active{background:rgba(224,92,66,.1);color:var(--coral);border-color:rgba(224,92,66,.28)}
+html.light .nav-cta{background:var(--coral);color:#fff}
+html.light .nav-cta:hover{box-shadow:0 6px 28px rgba(224,92,66,.38)}
+
+/* ── Buttons ── */
+html.light .btn-primary{background:var(--coral);color:#fff}
+html.light .btn-primary:hover{box-shadow:0 10px 35px rgba(224,92,66,.42)}
+html.light .btn-ghost{color:#1C1814;border-color:rgba(28,24,20,.2)}
+html.light .btn-ghost:hover{border-color:rgba(28,24,20,.4);background:rgba(28,24,20,.04)}
+html.light .btn-full{background:var(--coral);color:#fff}
+html.light .btn-full:hover{box-shadow:0 10px 35px rgba(224,92,66,.4)}
+html.light .btn-ob-next{background:var(--coral);color:#fff}
+html.light .btn-ob-next:hover{box-shadow:0 8px 28px rgba(224,92,66,.35)}
+html.light .btn-ob-back{color:rgba(28,24,20,.45);border-color:rgba(28,24,20,.18)}
+html.light .btn-ob-back:hover{border-color:rgba(28,24,20,.38);color:#1C1814}
+
+/* ── Cards: white with warm shadow ── */
+html.light .card,html.light .step,html.light .pillar,
+html.light .stat-card,html.light .sum-card,html.light .prog-card,
+html.light .pp-card,html.light .nutrition-card,html.light .diet-card,
+html.light .exercise-card,html.light .auth-card,html.light .onboard-card,
+html.light .placeholder{
+  background:#FFFFFF;
+  border-color:rgba(28,24,20,.08);
+  box-shadow:0 2px 16px rgba(28,24,20,.07),0 0 0 1px rgba(28,24,20,.04);
+}
+html.light .card:hover,html.light .step:hover,html.light .pillar:hover,
+html.light .stat-card:hover,html.light .prog-card:hover{
+  box-shadow:0 8px 36px rgba(28,24,20,.11),0 0 0 1px rgba(224,92,66,.1);
+}
+
+/* ── Text: deep charcoal ── */
+html.light .hero-title,html.light .section-title,html.light .card-title,
+html.light .prog-title,html.light .ob-title,html.light .step-title,
+html.light .feat-title,html.light .pillar-title,html.light .sc-val,
+html.light .sum-val,html.light .meal-name,html.light .ex-title,
+html.light .day-num,html.light .ph-date,html.light .tb-date,
+html.light .al-headline,html.light .macro-g,html.light .tn-user-name,
+html.light .sb-user-name,html.light .quote-text,html.light .cta-heading,
+html.light .pp-title,html.light .sum-label,html.light .sc-label,
+html.light .fv-macro-val,html.light .adh-row span:last-child,
+html.light .step-desc,html.light .pillar-text,html.light .feat-desc,
+html.light .hero-sub,html.light .cta-sub,html.light .meal-desc,
+html.light .card-tag,html.light .prog-tag,html.light .pp-label,
+html.light .al-desc,html.light .ob-sub,html.light .ob-note,
+html.light .ex-meta,html.light .sc-sub,html.light .sum-sub,
+html.light .legend-item,html.light .cal-lbl,html.light .day-name,
+html.light .auth-foot,html.light .forgot,html.light .adh-row
+{color:#1C1814!important}
+
+/* Hero white-stroke: dark charcoal stroke on transparent ── */
+html.light .hero-title .white-stroke{
+  -webkit-text-stroke:2px rgba(28,24,20,.5);
+  color:transparent;
+}
+/* Hero em italic: keep coral ── */
+html.light .hero-title em,html.light .section-title em,
+html.light .cta-heading em,html.light .quote-text em,
+html.light .al-headline em{color:var(--coral)}
+
+/* ── Accent text: keep coral ── */
+html.light .hero-eyebrow,html.light .section-tag,
+html.light .al-tag,html.light .ob-tag,html.light .prog-tag,
+html.light .pp-label,html.light .card-tag,html.light .form-label,
+html.light .fv-section-label,html.light .sc-label,
+html.light .tn-user-tag,html.light .sb-user-tag
+{color:var(--coral)!important}
+
+html.light .section-tag::after,html.light .hero-eyebrow::before,
+html.light .al-tag::before,html.light .ob-tag::after{background:var(--coral)}
+
+/* ── Step/pillar icons: coral accent ── */
+html.light .step-icon-wrap{background:rgba(224,92,66,.1);color:var(--coral)}
+html.light .step:hover .step-icon-wrap{background:rgba(224,92,66,.2);transform:scale(1.1) rotate(-5deg)}
+html.light .step-num{color:rgba(224,92,66,.07)}
+html.light .step:hover .step-num{color:rgba(224,92,66,.13)}
+html.light .step:hover{border-color:rgba(224,92,66,.35);box-shadow:0 20px 50px rgba(28,24,20,.12)}
+html.light .pillar-icon-wrap{background:linear-gradient(135deg,rgba(224,92,66,.12),rgba(201,168,76,.08));color:var(--coral)}
+html.light .pillar::after{background:linear-gradient(to right,var(--coral),var(--gold))}
+html.light .pillar:hover{border-color:rgba(224,92,66,.3);box-shadow:0 24px 60px rgba(28,24,20,.13)}
+html.light .feat-icon-sm{background:rgba(224,92,66,.09);color:var(--coral)}
+html.light .feat-item:hover .feat-icon-sm{background:rgba(224,92,66,.18)}
+html.light .feat-item{border-bottom-color:rgba(28,24,20,.09)}
+html.light .feat-item:first-child{border-top-color:rgba(28,24,20,.09)}
+html.light .feat-plus{color:rgba(28,24,20,.3)}
+html.light .feat-item:hover .feat-plus{color:var(--coral)}
+
+/* ── Hero pills ── */
+html.light .hero-pill{background:rgba(224,92,66,.05);border-color:rgba(224,92,66,.18);color:rgba(28,24,20,.55)}
+html.light .hero-pill svg{color:var(--coral)}
+html.light .hero-pill:hover{background:rgba(224,92,66,.12);border-color:rgba(224,92,66,.38);color:#1C1814}
+
+/* ── Blobs: keep coral + gold on warm bg ── */
+html.light .blob.b1{background:radial-gradient(circle,rgba(224,92,66,.15) 0%,transparent 70%);opacity:.4}
+html.light .blob.b2{background:radial-gradient(circle,rgba(201,168,76,.18) 0%,transparent 70%);opacity:.35}
+html.light .blob.b3{background:radial-gradient(circle,rgba(224,92,66,.1) 0%,transparent 70%);opacity:.2}
+
+/* ── Quote ── */
+html.light .quote-mark{color:var(--coral);opacity:.28}
+html.light .quote-attr{color:rgba(28,24,20,.4)}
+
+/* ── CTA section ── */
+html.light .cta-section::before{background:radial-gradient(ellipse at 50% 50%,rgba(224,92,66,.07),transparent 60%)}
+html.light .cta-badge{background:rgba(224,92,66,.09);border-color:rgba(224,92,66,.22);color:var(--coral)}
+html.light .cta-badge-dot{background:var(--coral)}
+
+/* ── Scroll dot ── */
+html.light .scroll-dot{background:var(--coral)}
+html.light .tn-badge-dot,.tb-badge-dot{background:var(--green)}
+
+/* ── Sidebar ── */
+html.light .sidebar,html.light .auth-left{
+  background:#F2EDE4;
+  border-right-color:rgba(28,24,20,.1);
+}
+html.light .sb-link{color:rgba(28,24,20,.45)}
+html.light .sb-link:hover,html.light .sb-link.active{
+  background:rgba(224,92,66,.08);
+  color:#1C1814;
+  border-left-color:var(--coral);
+}
+html.light .sb-link.active{color:var(--coral)}
+html.light .sb-streak{background:rgba(201,168,76,.09);border-color:rgba(201,168,76,.22)}
+html.light .sb-nav-label{color:rgba(28,24,20,.35)}
+
+/* ── Topbar ── */
+html.light .topbar{
+  background:rgba(250,247,242,.95);
+  border-bottom-color:rgba(28,24,20,.09);
+}
+
+/* ── Stat/sum cards — coral variant keeps coral ── */
+html.light .stat-card.coral .sc-icon,
+html.light .sum-card.coral .sum-icon{background:rgba(224,92,66,.1);color:var(--coral)}
+html.light .stat-card.coral .sc-val,
+html.light .sum-card.coral .sum-val{color:var(--coral)!important}
+html.light .stat-card.coral .sc-bar,
+html.light .sum-card.coral .sum-bar{background:var(--coral)}
+html.light .stat-card.coral,html.light .sum-card.coral{border-color:rgba(224,92,66,.16)}
+html.light .stat-card.coral:hover,html.light .sum-card.coral:hover{border-color:rgba(224,92,66,.38)}
+html.light .stat-card.coral::after,html.light .sum-card.coral::before{background:var(--coral)}
+
+/* ── Progress/macro bar tracks: warm tint ── */
+html.light .sc-bar-wrap,html.light .sum-bar-wrap,html.light .macro-track,
+html.light .fv-macro-track,html.light .adh-track,html.light .ob-progress-track,
+html.light .cal-track,html.light .cal-bar-outer,html.light .fv-bar-track
+{background:rgba(28,24,20,.07)}
+
+html.light .ob-progress-fill{background:linear-gradient(to right,var(--coral),var(--coral-lt))}
+
+/* ── Meal items ── */
+html.light .meal-item{background:rgba(28,24,20,.03);border-color:rgba(28,24,20,.08)}
+html.light .meal-item:hover{background:rgba(224,92,66,.06);border-color:rgba(224,92,66,.22)}
+html.light .meal-badge{background:rgba(224,92,66,.1);color:var(--coral-dk)}
+html.light .meal-kcal{color:var(--coral)!important}
+
+/* ── Exercise ── */
+html.light .ex-item{
+  background:linear-gradient(135deg,rgba(224,92,66,.06),rgba(201,168,76,.04));
+  border-color:rgba(28,24,20,.09);
+}
+html.light .ex-item:hover{border-color:rgba(224,92,66,.3)}
+html.light .ex-icon{background:rgba(224,92,66,.1);color:var(--coral)}
+html.light .ex-badge.scheduled{background:var(--coral)}
+html.light .ex-title{color:#1C1814!important}
+
+/* ── Week calendar ── */
+html.light .day-cell{background:rgba(255,255,255,.8);border-color:rgba(28,24,20,.09)}
+html.light .day-cell:hover{border-color:rgba(224,92,66,.28);background:rgba(224,92,66,.05)}
+html.light .day-cell.today{background:rgba(224,92,66,.08);border-color:rgba(224,92,66,.35)}
+html.light .day-cell.today .day-name,html.light .day-cell.today .day-num{color:var(--coral)!important}
+html.light .day-cell.done-day{background:rgba(76,175,125,.07);border-color:rgba(76,175,125,.22)}
+
+/* ── Cal bars ── */
+html.light .cal-col.today-col .cal-fill{background:linear-gradient(to top,var(--coral),var(--coral-lt))}
+html.light .cal-col:not(.today-col) .cal-fill{background:linear-gradient(to top,rgba(201,168,76,.5),rgba(201,168,76,.8))}
+html.light .cal-col.today-col .cal-lbl{color:var(--coral)!important}
+html.light .cal-tip{background:#FDF9F4;border-color:rgba(28,24,20,.1);color:#1C1814}
+
+/* ── Streak pips ── */
+html.light .streak-pip,html.light .sp{background:rgba(28,24,20,.09)}
+html.light .streak-pip.done,html.light .sp.done{background:rgba(76,175,125,.3)}
+html.light .streak-pip.today,html.light .sp.today{background:var(--coral)}
+
+/* ── Dividers ── */
+html.light .divider{background:linear-gradient(to right,transparent,rgba(28,24,20,.12),transparent)}
+
+/* ── Footer ── */
+html.light footer{border-color:rgba(28,24,20,.1)}
+html.light .footer-logo{color:rgba(28,24,20,.38)}
+html.light .footer-logo span{color:var(--coral)}
+html.light .footer-links a{color:rgba(28,24,20,.42)}
+html.light .footer-links a:hover{color:var(--coral)}
+html.light .footer-copy{color:rgba(28,24,20,.25)}
+
+/* ── Auth / Login ── */
+html.light .auth-wrap{background:#FAF7F2}
+html.light .auth-right::before{background:radial-gradient(ellipse at 70% 30%,rgba(224,92,66,.05),transparent 55%)}
+html.light .auth-tabs{background:rgba(28,24,20,.04);border-color:rgba(28,24,20,.1)}
+html.light .auth-tab{color:rgba(28,24,20,.45)}
+html.light .auth-tab.active{background:var(--coral);color:#fff;box-shadow:0 4px 20px rgba(224,92,66,.38)}
+html.light .form-input,html.light .cs-trigger{
+  background:rgba(28,24,20,.04);
+  border-color:rgba(28,24,20,.13);
+  color:#1C1814;
+}
+html.light .form-input::placeholder,html.light .cs-placeholder{color:rgba(28,24,20,.3)}
+html.light .form-input:focus,html.light .cs-trigger.open{
+  border-color:var(--coral);
+  background:rgba(224,92,66,.05);
+  box-shadow:0 0 0 3px rgba(224,92,66,.1);
+}
+html.light .cs-dropdown{background:#FAF7F2;border-color:rgba(28,24,20,.12);box-shadow:0 16px 48px rgba(28,24,20,.12)}
+html.light .cs-option{color:rgba(28,24,20,.6)}
+html.light .cs-option:hover{background:rgba(224,92,66,.07);color:#1C1814}
+html.light .cs-group-label{color:var(--coral);background:rgba(224,92,66,.05)}
+html.light .cs-arrow{color:rgba(28,24,20,.3)}
+html.light .cs-trigger.open .cs-arrow{color:var(--coral)}
+
+/* ── Onboarding ── */
+html.light .onboard-overlay{background:rgba(250,247,242,.97)}
+html.light .onboard-card{background:#fff;border-color:rgba(28,24,20,.09);box-shadow:0 20px 60px rgba(28,24,20,.11)}
+html.light .ob-step-dot{background:rgba(28,24,20,.12)}
+html.light .ob-step-dot.active{background:var(--coral)}
+html.light .ob-step-dot.done{background:var(--gold)}
+
+/* ── al-stats left panel ── */
+html.light .al-stat-val{color:#1C1814}
+html.light .al-stat-val span{color:var(--coral)}
+html.light .al-stat-label{color:rgba(28,24,20,.42)}
+
+/* ── view-all / card-action ── */
+html.light .view-all,html.light .card-action{color:var(--coral)}
+html.light .view-all:hover,html.light .card-action:hover{color:var(--coral-dk)}
+
+/* ── Feature visual ── */
+html.light .feature-visual{background:#fff;border-color:rgba(28,24,20,.08)}
+html.light .fv-section-label{color:var(--coral)}
+html.light .fv-section-label::after{background:rgba(28,24,20,.1)}
+html.light .fv-bar-track{background:rgba(28,24,20,.06)}
+
+/* ── Progress bars weight chart ── */
+html.light .wc-line{stroke:var(--coral)}
+html.light .wc-dot{fill:var(--coral)}
+html.light .wc-area{opacity:.14}
+
+/* ── Badges ── */
+html.light .tn-badge{background:rgba(76,175,125,.1);border-color:rgba(76,175,125,.22);color:#2a7a52}
+html.light .tn-streak{background:rgba(201,168,76,.1);border-color:rgba(201,168,76,.2);color:#7a5e10}
+html.light .tn-notif{border-color:rgba(28,24,20,.13);color:rgba(28,24,20,.4)}
+html.light .tn-notif:hover{border-color:var(--coral);color:var(--coral)}
+
+/* ── Theme toggle: stays coral in both modes ── */
+html.light .theme-toggle{
+  background:var(--coral);
+  border-color:rgba(255,255,255,.35);
+  box-shadow:0 4px 24px rgba(224,92,66,.35);
+}
+html.light .theme-toggle:hover{box-shadow:0 8px 32px rgba(224,92,66,.45)}
+
+/* ── Placeholder icon ── */
+html.light .placeholder svg{color:rgba(224,92,66,.3)}
+html.light .placeholder a{background:var(--coral)}
+html.light .placeholder a:hover{box-shadow:0 8px 28px rgba(224,92,66,.4)}
+
+/* ── Nutrition ring centre text ── */
+html.light svg text{fill:#1C1814}
+
+/* ── step/pillar before gradient ── */
+html.light .step::before{background:radial-gradient(circle at 50% 0%,rgba(224,92,66,.07),transparent 60%)}
+html.light .feature-visual::before{background:radial-gradient(ellipse at 50% 0%,rgba(224,92,66,.07),transparent 60%)}
+html.light .pp-card::before{background:radial-gradient(circle at 50% 0%,rgba(224,92,66,.06),transparent 60%)}
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<nav id="mainNav">
+  <a href="index.html" class="nav-logo">VIT<span>AE</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">What You Get</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#pillars">Our Pillars</a></li>
+  </ul>
+  <a href="login.html" class="nav-cta">Sign In</a>
+</nav>
+
+<section class="hero" id="home">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="particle" style="left:82%;top:55%;--dur:11s;--del:0s">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="rgba(224,92,66,.4)" stroke-width="1.5" stroke-linecap="round"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+  </div>
+  <div class="particle" style="left:78%;top:25%;--dur:14s;--del:2s">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(201,168,76,.45)" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+  </div>
+  <div class="particle" style="left:86%;top:75%;--dur:9s;--del:5s">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(224,92,66,.35)" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+  </div>
+
+  <p class="hero-eyebrow">Personalised Wellness · No Extremes</p>
+  <h1 class="hero-title">
+    Eat well.<br>
+    Move <em>simply.</em><br>
+    <span class="white-stroke">Feel great.</span>
+  </h1>
+  <p class="hero-sub">
+    Tell us your age, height, weight, budget and region —
+    we craft a <strong>real, affordable diet</strong> and <strong>gentle cardio plan</strong>
+    built for a life you actually enjoy.
+  </p>
+
+  <div class="hero-pill-row">
+    <div class="hero-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      Budget-first planning
+    </div>
+    <div class="hero-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Region-aware foods
+    </div>
+    <div class="hero-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      No gym required
+    </div>
+    <div class="hero-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Private &amp; free
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <a href="login.html" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span class="btn-label">Get My Plan</span>
+      <span class="btn-surprise">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9" stroke-width="3"/><line x1="15" y1="9" x2="15.01" y2="9" stroke-width="3"/></svg>
+      </span>
+    </a>
+    <a href="#how" class="btn-ghost">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      How it works
+    </a>
+  </div>
+
+  <div class="hero-scroll-hint"><div class="scroll-dot"></div>Scroll to explore</div>
+</section>
+
+<div class="divider"></div>
+
+<section class="section" id="how">
+  <p class="section-tag reveal">The Process</p>
+  <h2 class="section-title reveal">Four inputs.<br><em>One complete plan.</em></h2>
+  <div class="steps-grid">
+    <div class="step reveal">
+      <span class="step-num">01</span>
+      <div class="step-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <h3 class="step-title">Your Profile</h3>
+      <p class="step-desc">Age, height, and weight let us calculate your baseline metabolic rate and ideal caloric range — grounded in physiology, not guesswork.</p>
+    </div>
+    <div class="step reveal">
+      <span class="step-num">02</span>
+      <div class="step-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <h3 class="step-title">Your Budget</h3>
+      <p class="step-desc">Tell us what portion of your income you're comfortable spending on food. We work within real constraints, not aspirational grocery hauls.</p>
+    </div>
+    <div class="step reveal">
+      <span class="step-num">03</span>
+      <div class="step-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </div>
+      <h3 class="step-title">Your Region</h3>
+      <p class="step-desc">Food culture matters. Your plan uses locally available, culturally familiar ingredients — making it sustainable, not a foreign experiment.</p>
+    </div>
+    <div class="step reveal">
+      <span class="step-num">04</span>
+      <div class="step-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <h3 class="step-title">Your Plan</h3>
+      <p class="step-desc">A weekly meal structure and simple cardio routine calibrated to your data. Enjoyable, repeatable, designed for how you actually live.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="section" id="features">
+  <div class="features-layout">
+    <div>
+      <p class="section-tag reveal">What You Receive</p>
+      <h2 class="section-title reveal">A plan built for <em>humans,</em><br>not athletes.</h2>
+      <div class="feature-list reveal">
+        <div class="feat-item">
+          <div class="feat-header">
+            <div class="feat-icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2l1.5 1.5M12 2v2M7.5 2.1l-.6 2M20 7a8 8 0 1 1-16 0"/><path d="M12 15v7M8 22h8"/></svg></div>
+            <span class="feat-title">Nutritional Diet Plan</span>
+            <span class="feat-plus">+</span>
+          </div>
+          <p class="feat-desc">Balanced weekly meals with macros calibrated to your body and portion costs aligned to your stated budget. No supplements, just real food.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-header">
+            <div class="feat-icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L3 14l2 1 1 4h12l1-4 2-1-1.595-4.54A2 2 0 0 0 17.5 8z"/></svg></div>
+            <span class="feat-title">Cardio Movement Guide</span>
+            <span class="feat-plus">+</span>
+          </div>
+          <p class="feat-desc">Simple, no-equipment sessions — walking, jogging, cycling. Activities that slot into daily life without a gym membership or expensive gear.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-header">
+            <div class="feat-icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <span class="feat-title">Regional Ingredient Lists</span>
+            <span class="feat-plus">+</span>
+          </div>
+          <p class="feat-desc">Groceries you can actually buy near you, with local pricing estimates and seasonal substitution suggestions built in.</p>
+        </div>
+        <div class="feat-item">
+          <div class="feat-header">
+            <div class="feat-icon-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <span class="feat-title">Progress Benchmarks</span>
+            <span class="feat-plus">+</span>
+          </div>
+          <p class="feat-desc">Simple weekly check-ins: energy levels, weight trend, activity consistency. No obsessive tracking, just honest checkpoints.</p>
+        </div>
+      </div>
+    </div>
+    <div class="feature-visual reveal" id="featureVisual">
+      <!-- MINI BAR CHART: weekly calories -->
+      <div class="fv-section-label">Weekly Calories</div>
+      <div class="fv-bars" id="fvBars"></div>
+
+      <!-- MACRO BARS -->
+      <div class="fv-section-label">Today's Macros</div>
+      <div class="fv-macro-row">
+        <div class="fv-macro-item">
+          <span class="fv-macro-name">Carbs</span>
+          <div class="fv-macro-track"><div class="fv-macro-fill" style="width:0%;background:var(--coral)" data-w="72%"></div></div>
+          <span class="fv-macro-val">216g</span>
+        </div>
+        <div class="fv-macro-item">
+          <span class="fv-macro-name">Protein</span>
+          <div class="fv-macro-track"><div class="fv-macro-fill" style="width:0%;background:var(--gold)" data-w="53%"></div></div>
+          <span class="fv-macro-val">68g</span>
+        </div>
+        <div class="fv-macro-item">
+          <span class="fv-macro-name">Fat</span>
+          <div class="fv-macro-track"><div class="fv-macro-fill" style="width:0%;background:var(--blue,#4A8FD4)" data-w="38%"></div></div>
+          <span class="fv-macro-val">42g</span>
+        </div>
+      </div>
+
+      <!-- WEIGHT SPARKLINE -->
+      <div class="fv-section-label">Weight Trend</div>
+      <svg class="fv-spark" viewBox="0 0 220 48" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--gold)"/><stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+        <path class="fv-spark-area" d="M0,38 C36,36 72,30 110,22 C148,14 184,12 220,14 L220,48 L0,48 Z"/>
+        <path class="fv-spark-line animate" d="M0,38 C36,36 72,30 110,22 C148,14 184,12 220,14"/>
+        <circle cx="0" cy="38" r="3.5" fill="var(--gold)"/>
+        <circle cx="110" cy="22" r="3.5" fill="var(--gold)"/>
+        <circle cx="220" cy="14" r="4.5" fill="var(--gold)" stroke="rgba(201,168,76,.3)" stroke-width="6"/>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:.58rem;color:var(--muted);margin-top:-.6rem">
+        <span>76.2 kg</span><span style="color:var(--gold);font-weight:600">73.4 kg ↓</span>
+      </div>
+
+      <!-- BUDGET RING -->
+      <div class="fv-section-label">Budget Used</div>
+      <div style="display:flex;align-items:center;gap:1.2rem">
+        <svg width="72" height="72" viewBox="0 0 72 72" style="flex-shrink:0">
+          <circle cx="36" cy="36" r="28" fill="none" stroke="rgba(255,250,245,.07)" stroke-width="8"/>
+          <circle cx="36" cy="36" r="28" fill="none" stroke="var(--coral)" stroke-width="8"
+            stroke-dasharray="131 176" stroke-dashoffset="44" stroke-linecap="round"
+            style="transition:stroke-dasharray 1.4s .5s ease"/>
+          <text x="36" y="40" text-anchor="middle" font-family="'Playfair Display',serif" font-size="12" font-weight="700" fill="var(--white)">74%</text>
+        </svg>
+        <div style="font-size:.7rem;color:var(--muted);line-height:1.7">
+          ₹680 spent of<br><span style="color:var(--white);font-weight:500">₹900 daily budget</span><br>
+          <span style="color:var(--green,#4CAF7D);font-size:.62rem">✓ On track</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<div class="philosophy reveal">
+  <span class="quote-mark">"</span>
+  <p class="quote-text">The goal is not to look like a <em>magazine cover</em> — it is to feel capable, clear, and comfortable inside your own body.</p>
+  <p class="quote-attr">— The VITAE Philosophy</p>
+</div>
+
+<div class="divider"></div>
+
+<section class="section" id="pillars">
+  <p class="section-tag reveal" style="justify-content:center">Three Pillars</p>
+  <h2 class="section-title reveal" style="text-align:center;max-width:560px;margin:0 auto">Everything we do<br><em>rests on these.</em></h2>
+  <div class="pillars-grid">
+    <div class="pillar reveal">
+      <div class="pillar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 2l1.5 1.5M12 2v2M20 7a8 8 0 1 1-16 0"/><path d="M12 15v7M8 22h8"/></svg>
+      </div>
+      <h3 class="pillar-title">Real Food</h3>
+      <p class="pillar-text">No supplements, no meal kits, no expensive powders. Your plan is built around whole foods available at your local market, prepared simply and familiarly.</p>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="3"/><path d="M6.5 8a2 2 0 0 0-1.905 1.46L3 14l2 1 1 4h12l1-4 2-1-1.595-4.54A2 2 0 0 0 17.5 8z"/><path d="M9 12l1.5 4M15 12l-1.5 4"/></svg>
+      </div>
+      <h3 class="pillar-title">Modest Movement</h3>
+      <p class="pillar-text">Consistency over intensity. Moderate, regular cardio outperforms sporadic intense sessions for long-term health and metabolic wellbeing.</p>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <h3 class="pillar-title">Honest Budgeting</h3>
+      <p class="pillar-text">Healthy eating is affordable. We prove it by designing every plan within your stated income proportion — no aspirational pricing, no hidden assumptions.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROGRESS PREVIEW (B2) -->
+<section class="progress-preview" id="results">
+  <p class="section-tag reveal" style="justify-content:center">Real Results</p>
+  <h2 class="section-title reveal" style="text-align:center;max-width:560px;margin:0 auto">Track every step<br>of your <em>journey.</em></h2>
+  <div class="pp-grid">
+
+    <!-- Calorie Bar Chart -->
+    <div class="pp-card reveal">
+      <p class="pp-label">7-Day Overview</p>
+      <h3 class="pp-title">Calorie Intake</h3>
+      <div class="pp-bars" id="ppBars"></div>
+      <div class="pp-bar-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div style="margin-top:1rem;font-size:.68rem;color:var(--muted);line-height:1.7">
+        Goal <strong style="color:var(--white)">2,100 kcal</strong> · Avg this week <strong style="color:var(--coral)">1,968 kcal</strong>
+      </div>
+    </div>
+
+    <!-- Weight Trend Line Chart -->
+    <div class="pp-card reveal">
+      <p class="pp-label">4-Week Trend</p>
+      <h3 class="pp-title">Weight Progress</h3>
+      <svg class="pp-weight-svg" viewBox="0 0 240 60" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="ppWGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--gold)"/><stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+        <path class="pp-warea" d="M0,50 C40,46 80,36 120,26 C160,16 200,12 240,14 L240,60 L0,60 Z"/>
+        <path class="pp-wline animate" d="M0,50 C40,46 80,36 120,26 C160,16 200,12 240,14"/>
+        <circle cx="0" cy="50" r="3.5" fill="var(--gold)"/>
+        <circle cx="80" cy="36" r="3.5" fill="var(--gold)"/>
+        <circle cx="160" cy="16" r="3.5" fill="var(--gold)"/>
+        <circle cx="240" cy="14" r="4.5" fill="var(--gold)" stroke="rgba(201,168,76,.35)" stroke-width="7"/>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:.6rem;color:var(--muted)">
+        <span>Wk 1 · 76.2 kg</span><span>Wk 2 · 75.0</span><span>Wk 3 · 74.1</span><span style="color:var(--gold)">Now · 73.4 ↓</span>
+      </div>
+      <div style="margin-top:1rem;font-size:.7rem;color:var(--muted)">
+        Lost <strong style="color:var(--gold)">2.8 kg</strong> in 4 weeks at a healthy pace
+      </div>
+    </div>
+
+    <!-- Macro Donut -->
+    <div class="pp-card reveal">
+      <p class="pp-label">Today's Breakdown</p>
+      <h3 class="pp-title">Macro Balance</h3>
+      <div class="pp-donut-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110" style="flex-shrink:0">
+          <circle cx="55" cy="55" r="42" fill="none" stroke="rgba(255,250,245,.06)" stroke-width="12"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="var(--coral)" stroke-width="12"
+            stroke-dasharray="159 264" stroke-dashoffset="66" stroke-linecap="round"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="var(--gold)" stroke-width="12"
+            stroke-dasharray="66 264" stroke-dashoffset="-93" stroke-linecap="round"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#4A8FD4" stroke-width="12"
+            stroke-dasharray="40 264" stroke-dashoffset="-159" stroke-linecap="round"/>
+          <text x="55" y="51" text-anchor="middle" font-family="'Playfair Display',serif" font-size="13" font-weight="700" fill="var(--white)">1840</text>
+          <text x="55" y="63" text-anchor="middle" font-size="7" fill="rgba(255,250,245,.4)" font-family="'DM Sans',sans-serif">kcal</text>
+        </svg>
+        <div class="pp-donut-legend">
+          <div class="pp-legend-dot"><span style="background:var(--coral)"></span><span style="color:var(--muted)">Carbs</span><span style="margin-left:.5rem;font-weight:600;color:var(--white)">60%</span></div>
+          <div class="pp-legend-dot"><span style="background:var(--gold)"></span><span style="color:var(--muted)">Protein</span><span style="margin-left:.5rem;font-weight:600;color:var(--white)">25%</span></div>
+          <div class="pp-legend-dot"><span style="background:#4A8FD4"></span><span style="color:var(--muted)">Fat</span><span style="margin-left:.5rem;font-weight:600;color:var(--white)">15%</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FINAL CTA -->
+<section class="cta-section reveal">
+  <div class="cta-badge"><span class="cta-badge-dot"></span>Free · No account required to try</div>
+  <h2 class="cta-heading">Ready to begin<br>your <em>journey?</em></h2>
+  <p class="cta-sub">Sign up in seconds. Enter your details. Receive a plan built for your body, your budget, and your world.</p>
+  <div class="cta-btns">
+    <a href="login.html" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span class="btn-label">Create My Account</span>
+      <span class="btn-surprise">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9" stroke-width="3"/><line x1="15" y1="9" x2="15.01" y2="9" stroke-width="3"/></svg>
+      </span>
+    </a>
+    <a href="login.html" class="btn-ghost">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Already have an account
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">VIT<span>AE</span></div>
+  <ul class="footer-links">
+    <li><a href="#">Philosophy</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 VITAE · Designed for living.</p>
+</footer>
+
+<script>
+// ── Cursor ──────────────────────────────────────────────────────────────────
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animR(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animR)})();
+document.querySelectorAll('a,button,.step,.pillar,.feat-item,.hero-pill,.pp-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.classList.add('hover');ring.classList.add('hover')});
+  el.addEventListener('mouseleave',()=>{cur.classList.remove('hover');ring.classList.remove('hover')});
+});
+
+// ── Scroll reveal ────────────────────────────────────────────────────────────
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      setTimeout(()=>{
+        e.target.classList.add('visible');
+        // animate any data-w bars inside revealed element
+        e.target.querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w);
+        // animate any data-h bars inside revealed element
+        e.target.querySelectorAll('[data-h]').forEach(b=>b.style.height=b.dataset.h);
+      },i*90);
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ── Nav scroll ───────────────────────────────────────────────────────────────
+const nav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>60));
+
+// ── Feature visual: weekly calorie bars ─────────────────────────────────────
+const fvBarData=[{d:'M',v:94},{d:'T',v:97},{d:'W',v:89},{d:'T',v:100,hi:true},{d:'F',v:87,today:true},{d:'S',v:0},{d:'S',v:0}];
+const fvBarsEl=document.getElementById('fvBars');
+if(fvBarsEl){
+  fvBarsEl.innerHTML=fvBarData.map(b=>{
+    const color=b.today?'linear-gradient(to top,var(--coral),var(--coral-lt))':b.hi?'linear-gradient(to top,var(--gold),var(--gold-lt))':'rgba(201,168,76,.4)';
+    const h=b.v?b.v+'%':'0%';
+    return `<div class="fv-bar-col">
+      <div class="fv-bar-track"><div class="fv-bar-fill" style="height:0%;background:${b.v?color:'rgba(255,250,245,.04)'}" data-h="${h}"></div></div>
+      <span class="fv-bar-lbl" style="color:${b.today?'var(--coral-lt)':'var(--muted)'}">${b.d}</span>
+    </div>`;
+  }).join('');
+}
+
+// Animate feature visual when it scrolls into view
+const fvObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      setTimeout(()=>{
+        e.target.querySelectorAll('[data-h]').forEach(b=>b.style.height=b.dataset.h);
+        e.target.querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w);
+      },200);
+      fvObs.unobserve(e.target);
+    }
+  });
+},{threshold:.2});
+const fvEl=document.getElementById('featureVisual');
+if(fvEl) fvObs.observe(fvEl);
+
+// ── Progress preview: calorie bar chart ─────────────────────────────────────
+const ppBarData=[1980,2050,1870,2100,1840,0,0];
+const ppBarsEl=document.getElementById('ppBars');
+if(ppBarsEl){
+  ppBarsEl.innerHTML=ppBarData.map((v,i)=>{
+    const pct=v?Math.round(v/2100*100):0;
+    const isToday=i===4;
+    const color=isToday?'linear-gradient(to top,var(--coral),var(--coral-lt))':'linear-gradient(to top,rgba(201,168,76,.45),rgba(201,168,76,.75))';
+    return `<div class="pp-bar-col"><div class="pp-bar-fill" style="height:0%;background:${v?color:'rgba(255,250,245,.04)'}" data-h="${pct}%"></div></div>`;
+  }).join('');
+}
+
+// ── 3D tilt on step cards ────────────────────────────────────────────────────
+document.querySelectorAll('.step').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    card.style.transform=`translateY(-8px) rotateX(${-y*8}deg) rotateY(${x*8}deg)`;
+  });
+  card.addEventListener('mouseleave',()=>{card.style.transform='';});
+});
+
+// ── Count-up on CTA stat numbers ─────────────────────────────────────────────
+function countUpEl(el,target,dur=900){
+  const s=performance.now();
+  (function f(now){
+    const p=Math.min((now-s)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=Math.round(ease*target).toLocaleString();
+    if(p<1) requestAnimationFrame(f);
+  })(s);
+}
+const statObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.al-stat-val').forEach(el=>{
+        const raw=el.textContent.replace(/[^\d]/g,'');
+        if(raw) countUpEl(el,parseInt(raw));
+      });
+      statObs.unobserve(e.target);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('.al-stats').forEach(el=>statObs.observe(el));
+</script>
+<!-- THEME TOGGLE BUTTON -->
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+  <span class="tt-moon">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </span>
+  <span class="tt-sun">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="5"/>
+      <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+  </span>
+</button>
+<script>
+(function(){
+  if(localStorage.getItem('vitae-theme')==='light')
+    document.documentElement.classList.add('light');
+  document.getElementById('themeToggle').addEventListener('click',function(){
+    var isLight=document.documentElement.classList.toggle('light');
+    localStorage.setItem('vitae-theme',isLight?'light':'dark');
+  });
+})();
+</script>
+</body>
+</html>

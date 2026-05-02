@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VITAE — Sign In</title>
+<script>if(localStorage.getItem("vitae-theme")==="light")document.documentElement.classList.add("light")</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --coral:#E05C42;--coral-lt:#F07460;--coral-dk:#C44830;
+  --black:#0C0B09;--dark:#141210;--card:#1A1814;
+  --gold:#C9A84C;--gold-lt:#E8C96A;
+  --white:#FFFAF5;--white-dim:#F5EDE0;
+  --muted:rgba(255,250,245,.45);--border:rgba(255,250,245,.1);
+  --radius:14px;--radius-lg:24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;min-height:100vh;display:flex;flex-direction:column}
+.cursor{position:fixed;width:12px;height:12px;background:var(--coral);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--coral-lt);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .15s,height .15s;opacity:.5}
+.cursor.hover{width:20px;height:20px;background:var(--gold)}
+.cursor-ring.hover{width:52px;height:52px;border-color:var(--gold);opacity:.7}
+.auth-wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-left{background:var(--dark);display:flex;flex-direction:column;justify-content:space-between;padding:3rem;position:relative;overflow:hidden;border-right:1px solid var(--border)}
+.auth-left::before{content:'';position:absolute;top:-120px;right:-120px;width:500px;height:500px;background:radial-gradient(circle,rgba(224,92,66,.18),transparent 65%);border-radius:50%;pointer-events:none;animation:blobFloat 8s ease-in-out infinite}
+.auth-left::after{content:'';position:absolute;bottom:-80px;left:-80px;width:320px;height:320px;background:radial-gradient(circle,rgba(201,168,76,.12),transparent 65%);border-radius:50%;pointer-events:none;animation:blobFloat 11s ease-in-out infinite reverse}
+@keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.04)}}
+.al-logo{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--white);text-decoration:none}
+.al-logo span{color:var(--coral);font-style:italic}
+.al-content{position:relative;z-index:1}
+.al-tag{font-size:.58rem;letter-spacing:.45em;text-transform:uppercase;color:var(--coral-lt);margin-bottom:1.2rem;display:flex;align-items:center;gap:.6rem}
+.al-tag::before{content:'';width:24px;height:1.5px;background:var(--coral)}
+.al-headline{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:700;line-height:1.1;margin-bottom:1.2rem}
+.al-headline em{color:var(--coral);font-style:italic}
+.al-desc{font-size:.8rem;line-height:1.85;color:var(--muted);max-width:340px}
+.al-stats{display:flex;gap:2rem;flex-wrap:wrap}
+.al-stat{display:flex;flex-direction:column;gap:.25rem}
+.al-stat-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--white)}
+.al-stat-val span{color:var(--coral)}
+.al-stat-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.auth-right{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 4rem;position:relative;overflow:hidden}
+.auth-right::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(224,92,66,.04),transparent 55%)}
+.auth-card{width:100%;max-width:420px;position:relative;z-index:1;animation:fadeUp .7s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.auth-tabs{display:flex;background:rgba(255,250,245,.04);border:1px solid var(--border);border-radius:50px;padding:4px;margin-bottom:2.5rem}
+.auth-tab{flex:1;text-align:center;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.65rem 1rem;border-radius:50px;cursor:pointer;transition:all .3s;color:var(--muted);border:none;background:transparent;font-family:'DM Sans',sans-serif}
+.auth-tab.active{background:var(--coral);color:var(--white);box-shadow:0 4px 20px rgba(224,92,66,.4)}
+.auth-panel{display:none}
+.auth-panel.active{display:block;animation:fadeUp .4s ease both}
+.form-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.2rem}
+.form-label{font-size:.58rem;letter-spacing:.35em;text-transform:uppercase;color:var(--coral-lt)}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:rgba(255,250,245,.3);pointer-events:none;display:flex;align-items:center}
+.input-icon svg{width:14px;height:14px}
+.form-input{width:100%;background:rgba(255,250,245,.05);border:1.5px solid var(--border);border-radius:var(--radius);padding:.85rem 1rem .85rem 2.6rem;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:400;outline:none;transition:border-color .3s,background .3s,box-shadow .3s;cursor:text}
+.form-input::placeholder{color:rgba(255,250,245,.2)}
+.form-input:focus{border-color:var(--coral);background:rgba(224,92,66,.05);box-shadow:0 0 0 3px rgba(224,92,66,.1),0 0 20px rgba(224,92,66,.06)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.btn-full{width:100%;background:var(--coral);color:var(--white);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:1rem 1.5rem;border-radius:50px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.7rem;transition:transform .3s,box-shadow .3s;margin-top:1.5rem}
+.btn-full:hover{transform:scale(1.03);box-shadow:0 10px 35px rgba(224,92,66,.45)}
+.btn-full svg{width:16px;height:16px}
+.auth-foot{font-size:.7rem;color:var(--muted);text-align:center;margin-top:1.5rem}
+.auth-foot a{color:var(--coral-lt);text-decoration:none;transition:color .3s}
+.auth-foot a:hover{color:var(--coral)}
+.forgot{font-size:.65rem;color:var(--muted);text-align:right;cursor:pointer;transition:color .3s;display:block;margin-top:.4rem}
+.forgot:hover{color:var(--coral-lt)}
+.onboard-overlay{position:fixed;inset:0;background:var(--black);z-index:500;display:flex;align-items:center;justify-content:center;padding:2rem;opacity:0;pointer-events:none;transition:opacity .5s}
+.onboard-overlay.show{opacity:1;pointer-events:all}
+.onboard-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:3rem 3rem 2.5rem;max-width:560px;width:100%;position:relative;overflow:hidden}
+.onboard-card::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(224,92,66,.12),transparent 65%);border-radius:50%;pointer-events:none}
+@keyframes obCardIn{from{opacity:0;transform:scale(.95) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.onboard-overlay.show .onboard-card{animation:obCardIn .45s cubic-bezier(.34,1.2,.64,1) both}
+.ob-step-row{display:flex;align-items:center;gap:.5rem;margin-bottom:2rem}
+.ob-step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s,transform .3s}
+.ob-step-dot.active{background:var(--coral);transform:scale(1.3)}
+.ob-step-dot.done{background:var(--gold)}
+.ob-tag{font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(--coral);margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.ob-tag::after{content:'';width:20px;height:1.5px;background:var(--coral)}
+.ob-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;line-height:1.2;margin-bottom:.6rem}
+.ob-title em{color:var(--coral);font-style:italic}
+.ob-sub{font-size:.75rem;color:var(--muted);line-height:1.8;margin-bottom:2rem}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ob-grid.three{grid-template-columns:1fr 1fr 1fr}
+.ob-actions{display:flex;align-items:center;justify-content:space-between;margin-top:2rem;flex-wrap:wrap;gap:1rem}
+.btn-ob-next{background:var(--coral);color:var(--white);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.8rem 2rem;border-radius:50px;border:none;cursor:pointer;display:flex;align-items:center;gap:.6rem;transition:transform .3s,box-shadow .3s}
+.btn-ob-next:hover{transform:scale(1.05);box-shadow:0 8px 28px rgba(224,92,66,.4)}
+.btn-ob-next svg{width:14px;height:14px}
+.btn-ob-back{background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--border);padding:.8rem 1.6rem;border-radius:50px;cursor:pointer;transition:all .3s}
+.btn-ob-back:hover{border-color:rgba(255,250,245,.3);color:var(--white)}
+.ob-note{font-size:.62rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+.ob-note svg{color:var(--coral);width:12px;height:12px}
+.ob-progress-wrap{margin-bottom:1.8rem}
+.ob-progress-track{height:3px;background:rgba(255,250,245,.08);border-radius:3px;overflow:hidden;margin-bottom:.8rem}
+.ob-progress-fill{height:100%;background:linear-gradient(to right,var(--coral),var(--coral-lt));border-radius:3px;transition:width .5s cubic-bezier(.34,1.2,.64,1)}
+@keyframes obSlideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.ob-step-content{animation:obSlideIn .35s cubic-bezier(.25,.46,.45,.94) both}
+.custom-select{position:relative;width:100%}
+.cs-trigger{width:100%;background:rgba(255,250,245,.05);border:1.5px solid var(--border);border-radius:var(--radius);padding:.85rem 2.8rem .85rem 2.6rem;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:400;outline:none;cursor:pointer;transition:border-color .3s,background .3s,box-shadow .3s;text-align:left;display:flex;align-items:center;gap:.6rem}
+.cs-trigger:hover{border-color:rgba(224,92,66,.4);background:rgba(224,92,66,.04)}
+.cs-trigger.open{border-color:var(--coral);background:rgba(224,92,66,.06);box-shadow:0 0 0 3px rgba(224,92,66,.1)}
+.cs-placeholder{color:rgba(255,250,245,.2);font-size:.9rem}
+.cs-value{color:var(--white);font-size:.9rem}
+.cs-arrow{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);pointer-events:none;color:rgba(255,250,245,.35);transition:transform .3s,color .3s}
+.cs-trigger.open .cs-arrow{transform:translateY(-50%) rotate(180deg);color:var(--coral-lt)}
+.cs-arrow svg{width:14px;height:14px}
+.cs-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid rgba(224,92,66,.25);border-radius:var(--radius);z-index:200;overflow:hidden;max-height:0;opacity:0;transform:translateY(-8px);transition:max-height .35s cubic-bezier(.25,.46,.45,.94),opacity .25s,transform .25s;pointer-events:none;box-shadow:0 16px 48px rgba(0,0,0,.5)}
+.cs-dropdown.open{max-height:260px;opacity:1;transform:translateY(0);pointer-events:all;overflow-y:auto}
+.cs-dropdown::-webkit-scrollbar{width:4px}
+.cs-dropdown::-webkit-scrollbar-track{background:transparent}
+.cs-dropdown::-webkit-scrollbar-thumb{background:rgba(224,92,66,.3);border-radius:4px}
+.cs-group-label{font-size:.5rem;letter-spacing:.4em;text-transform:uppercase;color:var(--coral-lt);padding:.7rem 1rem .3rem;font-weight:600;background:rgba(224,92,66,.04)}
+.cs-option{padding:.65rem 1rem;font-size:.88rem;color:var(--muted);cursor:pointer;transition:background .15s,color .15s,padding-left .2s}
+.cs-option:hover{background:rgba(224,92,66,.1);color:var(--white);padding-left:1.3rem}
+.cs-option.selected{color:var(--coral-lt);background:rgba(224,92,66,.07)}
+/* radio group styling */
+.ob-radio-group{display:flex;gap:.6rem;flex-wrap:wrap}
+.ob-radio{display:none}
+.ob-radio-label{padding:.55rem 1.2rem;border:1.5px solid var(--border);border-radius:50px;font-size:.75rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .3s}
+.ob-radio:checked+.ob-radio-label{background:rgba(224,92,66,.15);border-color:var(--coral);color:var(--coral-lt)}
+.ob-radio-label:hover{border-color:rgba(224,92,66,.4);color:var(--white)}
+/* loading spinner */
+.ob-loading{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:3rem}
+.ob-loading.show{display:flex}
+.ob-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--coral);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ob-loading-text{font-size:.8rem;color:var(--muted);text-align:center}
+@media(max-width:900px){.auth-wrap{grid-template-columns:1fr}.auth-left{display:none}.auth-right{padding:2.5rem 1.5rem}.form-row{grid-template-columns:1fr}.ob-grid{grid-template-columns:1fr}.ob-grid.three{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.onboard-card{padding:2rem 1.5rem}}
+
+/* ══ LIGHT MODE ══ */
+html.light{--black:#F4F9FF;--dark:#D8ECFF;--card:#FFFFFF;--card2:#EEF6FF;--coral:#3D9BE9;--coral-lt:#65B5F0;--coral-dk:#1A6DB5;--white:#0F2D48;--white-dim:#1E4A6A;--muted:rgba(15,45,72,.48);--border:rgba(61,155,233,.2);--gold:#C9A84C;--gold-lt:#E8C96A}
+html.light body{background:linear-gradient(160deg,#F4F9FF 0%,#ECF5FF 100%);color:#0F2D48}
+html.light .cursor{background:#3D9BE9}
+html.light .cursor-ring{border-color:#65B5F0}
+html.light .cursor.hover{background:#1A6DB5}
+html.light .auth-left{background:linear-gradient(180deg,#D8ECFF 0%,#C8E3FF 100%);border-color:rgba(61,155,233,.2)}
+html.light .al-logo,.html.light .tn-logo{color:#0F2D48}
+html.light .al-tag{color:#3D9BE9}
+html.light .al-headline,.html.light .al-stat-val{color:#0F2D48!important}
+html.light .al-stat-val span{color:#3D9BE9}
+html.light .al-desc,.html.light .al-stat-label{color:rgba(15,45,72,.5)}
+html.light .auth-right::before{background:radial-gradient(ellipse at 70% 30%,rgba(61,155,233,.07),transparent 55%)}
+html.light .auth-tabs{background:rgba(61,155,233,.06);border-color:rgba(61,155,233,.18)}
+html.light .auth-tab{color:rgba(15,45,72,.5)}
+html.light .auth-tab.active{background:#3D9BE9;color:#fff}
+html.light .form-label{color:#3D9BE9}
+html.light .form-input,.html.light .cs-trigger{background:rgba(61,155,233,.06);border-color:rgba(61,155,233,.22);color:#0F2D48}
+html.light .form-input::placeholder,.html.light .cs-placeholder{color:rgba(15,45,72,.32)}
+html.light .form-input:focus,.html.light .cs-trigger.open{border-color:#3D9BE9;background:rgba(61,155,233,.09);box-shadow:0 0 0 3px rgba(61,155,233,.14)}
+html.light .btn-full,.html.light .btn-ob-next{background:#3D9BE9;color:#fff}
+html.light .auth-foot{color:rgba(15,45,72,.5)}
+html.light .auth-foot a{color:#3D9BE9}
+html.light .forgot{color:rgba(15,45,72,.45)}
+html.light .onboard-overlay{background:rgba(238,246,255,.96)}
+html.light .onboard-card{background:#FFFFFF;border-color:rgba(61,155,233,.18);box-shadow:0 20px 60px rgba(61,155,233,.15)}
+html.light .ob-tag{color:#3D9BE9}
+html.light .ob-step-dot.active{background:#3D9BE9}
+html.light .ob-progress-fill{background:linear-gradient(to right,#3D9BE9,#65B5F0)}
+html.light .ob-sub,.html.light .ob-note{color:rgba(15,45,72,.5)}
+html.light .cs-dropdown{background:#F4F9FF;border-color:rgba(61,155,233,.22)}
+html.light .cs-option{color:rgba(15,45,72,.65)}
+html.light .cs-option:hover{background:rgba(61,155,233,.09);color:#0F2D48}
+html.light .cs-group-label{color:#3D9BE9;background:rgba(61,155,233,.06)}
+html.light .ob-radio-label{border-color:rgba(61,155,233,.2);color:rgba(15,45,72,.5)}
+html.light .ob-radio:checked+.ob-radio-label{background:rgba(61,155,233,.12);border-color:#3D9BE9;color:#1A6DB5}
+html.light .ob-radio-label:hover{border-color:rgba(61,155,233,.4);color:#0F2D48}
+html.light .ob-spinner{border-color:rgba(61,155,233,.2);border-top-color:#3D9BE9}
+.theme-toggle{position:fixed;bottom:1.8rem;right:1.8rem;z-index:9990;width:50px;height:50px;border-radius:50%;background:var(--coral);border:2px solid rgba(255,255,255,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,background .4s}
+.theme-toggle:hover{transform:scale(1.15) rotate(8deg);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.theme-toggle .tt-moon,.theme-toggle .tt-sun{position:absolute;transition:opacity .35s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.theme-toggle .tt-moon{opacity:1;transform:rotate(0deg) scale(1)}
+.theme-toggle .tt-sun{opacity:0;transform:rotate(90deg) scale(.5)}
+html.light .theme-toggle .tt-moon{opacity:0;transform:rotate(-90deg) scale(.5)}
+html.light .theme-toggle .tt-sun{opacity:1;transform:rotate(0deg) scale(1)}
+html.light .theme-toggle{background:#3D9BE9;border-color:rgba(255,255,255,.5);box-shadow:0 4px 24px rgba(61,155,233,.35)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<div class="auth-wrap">
+  <div class="auth-left">
+    <a href="index.html" class="al-logo">VIT<span>AE</span></a>
+    <div class="al-content">
+      <p class="al-tag">Your wellness starts here</p>
+      <h2 class="al-headline">A plan as<br>unique as <em>you are.</em></h2>
+      <p class="al-desc">Budget-aware, region-conscious, and built for the life you actually live — not the one on a magazine cover.</p>
+    </div>
+    <div class="al-stats">
+      <div class="al-stat"><span class="al-stat-val">4<span>+</span></span><span class="al-stat-label">Inputs</span></div>
+      <div class="al-stat"><span class="al-stat-val">1<span>&times;</span></span><span class="al-stat-label">Complete plan</span></div>
+      <div class="al-stat"><span class="al-stat-val">&infin;</span><span class="al-stat-label">Better days</span></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <div class="auth-panel active" id="panelLogin">
+        <div class="form-group"><label class="form-label">Email</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span><input class="form-input" type="email" placeholder="you@example.com"/></div></div>
+        <div class="form-group"><label class="form-label">Password</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><input class="form-input" type="password" placeholder="Your password"/></div><a class="forgot" href="#">Forgot password?</a></div>
+        <button class="btn-full" onclick="doSignIn()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>Sign In</button>
+        <div class="auth-foot">New here? <a href="#" onclick="switchTab('signup');return false">Create a free account &rarr;</a></div>
+      </div>
+
+      <div class="auth-panel" id="panelSignup">
+        <div class="form-group"><label class="form-label">Full Name</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><input class="form-input" id="signupName" type="text" placeholder="Arjun Sharma"/></div></div>
+        <div class="form-group"><label class="form-label">Email</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span><input class="form-input" type="email" placeholder="you@example.com"/></div></div>
+        <div class="form-group"><label class="form-label">Password</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><input class="form-input" type="password" placeholder="Create a password"/></div></div>
+        <button class="btn-full" onclick="doSignUp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Continue to Setup</button>
+        <div class="auth-foot">Already a member? <a href="#" onclick="switchTab('login');return false">Sign in &rarr;</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="onboard-overlay" id="onboardOverlay">
+  <div class="onboard-card" id="onboardCard"></div>
+</div>
+
+<script>
+const API=window.location.origin;
+const SUPABASE_URL="https://igmcjyutddhvnwjtbcwn.supabase.co";
+const SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlnbWNqeXV0ZGRodm53anRiY3duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2NTgwOTcsImV4cCI6MjA5MDIzNDA5N30.S-j-QU6qLtAMGm0OmH98YskCbSL8wTMhx8EM1L-V0_c";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animR(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animR)})();
+function attachHover(){document.querySelectorAll('a,button,input,.cs-trigger,.cs-option,.ob-radio-label').forEach(el=>{el.addEventListener('mouseenter',()=>{cur.classList.add('hover');ring.classList.add('hover')});el.addEventListener('mouseleave',()=>{cur.classList.remove('hover');ring.classList.remove('hover')})});}
+attachHover();
+
+function switchTab(t){
+  document.getElementById('tabLogin').classList.toggle('active',t==='login');
+  document.getElementById('tabSignup').classList.toggle('active',t==='signup');
+  document.getElementById('panelLogin').classList.toggle('active',t==='login');
+  document.getElementById('panelSignup').classList.toggle('active',t==='signup');
+}
+
+// ── Country data ──
+const COUNTRIES=[
+{id:27,iso2:"AR",name:"Argentina",ppp:80.2,curr:"ARS",cont:"Americas"},
+{id:53,iso2:"AU",name:"Australia",ppp:1.46,curr:"AUD",cont:"Oceania"},
+{id:3,iso2:"BD",name:"Bangladesh",ppp:50.2,curr:"BDT",cont:"Asia"},
+{id:26,iso2:"BR",name:"Brazil",ppp:2.3,curr:"BRL",cont:"Americas"},
+{id:17,iso2:"KH",name:"Cambodia",ppp:1840.0,curr:"KHR",cont:"Asia"},
+{id:24,iso2:"CA",name:"Canada",ppp:1.28,curr:"CAD",cont:"Americas"},
+{id:30,iso2:"CL",name:"Chile",ppp:470.0,curr:"CLP",cont:"Americas"},
+{id:6,iso2:"CN",name:"China",ppp:4.19,curr:"CNY",cont:"Asia"},
+{id:28,iso2:"CO",name:"Colombia",ppp:1240.0,curr:"COP",cont:"Americas"},
+{id:52,iso2:"CI",name:"Côte d'Ivoire",ppp:340.0,curr:"XOF",cont:"Africa"},
+{id:46,iso2:"EG",name:"Egypt",ppp:9.8,curr:"EGP",cont:"Africa"},
+{id:45,iso2:"ET",name:"Ethiopia",ppp:35.8,curr:"ETB",cont:"Africa"},
+{id:33,iso2:"FR",name:"France",ppp:0.77,curr:"EUR",cont:"Europe"},
+{id:32,iso2:"DE",name:"Germany",ppp:0.77,curr:"EUR",cont:"Europe"},
+{id:49,iso2:"GH",name:"Ghana",ppp:6.9,curr:"GHS",cont:"Africa"},
+{id:1,iso2:"IN",name:"India",ppp:24.13,curr:"INR",cont:"Asia"},
+{id:10,iso2:"ID",name:"Indonesia",ppp:5012.0,curr:"IDR",cont:"Asia"},
+{id:21,iso2:"IR",name:"Iran",ppp:42000.0,curr:"IRR",cont:"Asia"},
+{id:22,iso2:"IQ",name:"Iraq",ppp:580.0,curr:"IQD",cont:"Asia"},
+{id:35,iso2:"IT",name:"Italy",ppp:0.77,curr:"EUR",cont:"Europe"},
+{id:7,iso2:"JP",name:"Japan",ppp:101.4,curr:"JPY",cont:"Asia"},
+{id:55,iso2:"KZ",name:"Kazakhstan",ppp:220.0,curr:"KZT",cont:"Asia"},
+{id:48,iso2:"KE",name:"Kenya",ppp:50.2,curr:"KES",cont:"Africa"},
+{id:14,iso2:"MY",name:"Malaysia",ppp:1.79,curr:"MYR",cont:"Asia"},
+{id:25,iso2:"MX",name:"Mexico",ppp:9.4,curr:"MXN",cont:"Americas"},
+{id:51,iso2:"MA",name:"Morocco",ppp:3.9,curr:"MAD",cont:"Africa"},
+{id:16,iso2:"MM",name:"Myanmar",ppp:830.0,curr:"MMK",cont:"Asia"},
+{id:5,iso2:"NP",name:"Nepal",ppp:47.6,curr:"NPR",cont:"Asia"},
+{id:39,iso2:"NL",name:"Netherlands",ppp:0.77,curr:"EUR",cont:"Europe"},
+{id:54,iso2:"NZ",name:"New Zealand",ppp:1.54,curr:"NZD",cont:"Oceania"},
+{id:44,iso2:"NG",name:"Nigeria",ppp:440.0,curr:"NGN",cont:"Africa"},
+{id:41,iso2:"NO",name:"Norway",ppp:9.8,curr:"NOK",cont:"Europe"},
+{id:2,iso2:"PK",name:"Pakistan",ppp:102.5,curr:"PKR",cont:"Asia"},
+{id:29,iso2:"PE",name:"Peru",ppp:1.9,curr:"PEN",cont:"Americas"},
+{id:13,iso2:"PH",name:"Philippines",ppp:24.5,curr:"PHP",cont:"Asia"},
+{id:37,iso2:"PL",name:"Poland",ppp:2.1,curr:"PLN",cont:"Europe"},
+{id:38,iso2:"RU",name:"Russia",ppp:41.8,curr:"RUB",cont:"Europe"},
+{id:18,iso2:"SA",name:"Saudi Arabia",ppp:1.84,curr:"SAR",cont:"Asia"},
+{id:15,iso2:"SG",name:"Singapore",ppp:0.86,curr:"SGD",cont:"Asia"},
+{id:47,iso2:"ZA",name:"South Africa",ppp:8.4,curr:"ZAR",cont:"Africa"},
+{id:8,iso2:"KR",name:"South Korea",ppp:874.2,curr:"KRW",cont:"Asia"},
+{id:36,iso2:"ES",name:"Spain",ppp:0.77,curr:"EUR",cont:"Europe"},
+{id:4,iso2:"LK",name:"Sri Lanka",ppp:120.4,curr:"LKR",cont:"Asia"},
+{id:40,iso2:"SE",name:"Sweden",ppp:9.4,curr:"SEK",cont:"Europe"},
+{id:42,iso2:"CH",name:"Switzerland",ppp:0.92,curr:"CHF",cont:"Europe"},
+{id:9,iso2:"TW",name:"Taiwan",ppp:15.6,curr:"TWD",cont:"Asia"},
+{id:50,iso2:"TZ",name:"Tanzania",ppp:1740.0,curr:"TZS",cont:"Africa"},
+{id:11,iso2:"TH",name:"Thailand",ppp:13.8,curr:"THB",cont:"Asia"},
+{id:20,iso2:"TR",name:"Turkey",ppp:11.2,curr:"TRY",cont:"Asia"},
+{id:19,iso2:"AE",name:"UAE",ppp:1.62,curr:"AED",cont:"Asia"},
+{id:43,iso2:"UA",name:"Ukraine",ppp:14.9,curr:"UAH",cont:"Europe"},
+{id:34,iso2:"GB",name:"United Kingdom",ppp:0.68,curr:"GBP",cont:"Europe"},
+{id:23,iso2:"US",name:"United States",ppp:1.0,curr:"USD",cont:"Americas"},
+{id:56,iso2:"UZ",name:"Uzbekistan",ppp:2800.0,curr:"UZS",cont:"Asia"},
+{id:31,iso2:"VE",name:"Venezuela",ppp:4.8,curr:"VES",cont:"Americas"},
+{id:12,iso2:"VN",name:"Vietnam",ppp:8250.0,curr:"VND",cont:"Asia"}
+];
+let selectedCountry=null;
+
+
+function buildCustomSelect(placeholder){
+  const wrap=document.createElement('div');wrap.className='custom-select';
+  const iconSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;color:rgba(255,250,245,.3);flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+  const arrowSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='cs-trigger';
+  trigger.innerHTML=iconSVG+'<span class="cs-placeholder">'+placeholder+'</span><span class="cs-arrow">'+arrowSVG+'</span>';
+  const dropdown=document.createElement('div');dropdown.className='cs-dropdown';
+  // Group by continent
+  const groups={};COUNTRIES.forEach(c=>{const g=c.cont||'Other';if(!groups[g])groups[g]=[];groups[g].push(c);});
+  Object.keys(groups).sort().forEach(g=>{
+    const lbl=document.createElement('div');lbl.className='cs-group-label';lbl.textContent=g;dropdown.appendChild(lbl);
+    groups[g].forEach(c=>{
+      const opt=document.createElement('div');opt.className='cs-option';opt.textContent=c.name;
+      opt.addEventListener('click',()=>{
+        const ph=trigger.querySelector('.cs-placeholder,.cs-value');ph.className='cs-value';ph.textContent=c.name;
+        dropdown.querySelectorAll('.cs-option').forEach(o=>o.classList.remove('selected'));opt.classList.add('selected');
+        selectedCountry=c;closeDropdown();attachHover();
+      });
+      dropdown.appendChild(opt);
+    });
+  });
+  function openDropdown(){trigger.classList.add('open');dropdown.classList.add('open');}
+  function closeDropdown(){trigger.classList.remove('open');dropdown.classList.remove('open');}
+  trigger.addEventListener('click',e=>{e.stopPropagation();trigger.classList.contains('open')?closeDropdown():openDropdown();});
+  document.addEventListener('click',closeDropdown);
+  dropdown.addEventListener('click',e=>e.stopPropagation());
+  wrap.appendChild(trigger);wrap.appendChild(dropdown);return wrap;
+}
+
+// ── Onboarding steps (now includes sex + activity + dietary) ──
+const obData={age:null,weight:null,height:null,sex:'male',activity:'lightly_active',dailyBudget:null,country:null,dietary:[],allergens:[],eats_beef:true,eats_pork:true,eats_chicken:true,eats_mutton:true,eats_seafood:true,eats_eggs:true};
+
+const steps=[
+  {
+    tag:'Step 1 of 5 &middot; Body',
+    title:'Tell us about<br><em>your body.</em>',
+    sub:'We use this to calculate your baseline metabolic rate and ideal caloric intake.',
+    html:`<div class="ob-grid three">
+      <div class="form-group"><label class="form-label">Age</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><input class="form-input" id="obAge" type="number" placeholder="e.g. 28" min="16" max="99"/></div></div>
+      <div class="form-group"><label class="form-label">Weight (kg)</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16l-1.5 9.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 7z"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span><input class="form-input" id="obWeight" type="number" placeholder="e.g. 72"/></div></div>
+      <div class="form-group"><label class="form-label">Height (cm)</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9M17 10h-3M17 15H9M17 20h-3"/></svg></span><input class="form-input" id="obHeight" type="number" placeholder="e.g. 170"/></div></div>
+    </div>
+    <div style="margin-top:1.2rem">
+      <label class="form-label" style="margin-bottom:.5rem;display:block">Sex</label>
+      <div class="ob-radio-group">
+        <input type="radio" name="sex" value="male" id="sexM" class="ob-radio" checked><label for="sexM" class="ob-radio-label">Male</label>
+        <input type="radio" name="sex" value="female" id="sexF" class="ob-radio"><label for="sexF" class="ob-radio-label">Female</label>
+      </div>
+    </div>
+    <div style="margin-top:1rem">
+      <label class="form-label" style="margin-bottom:.5rem;display:block">Activity Level</label>
+      <div class="ob-radio-group">
+        <input type="radio" name="activity" value="sedentary" id="actS" class="ob-radio"><label for="actS" class="ob-radio-label">Sedentary</label>
+        <input type="radio" name="activity" value="lightly_active" id="actL" class="ob-radio" checked><label for="actL" class="ob-radio-label">Lightly Active</label>
+        <input type="radio" name="activity" value="moderately_active" id="actM" class="ob-radio"><label for="actM" class="ob-radio-label">Moderately Active</label>
+        <input type="radio" name="activity" value="very_active" id="actV" class="ob-radio"><label for="actV" class="ob-radio-label">Very Active</label>
+      </div>
+    </div>`
+  },
+  {
+    tag:'Step 2 of 5 &middot; Budget',
+    title:'Your daily food<br><em>budget.</em>',
+    sub:'How much can you spend on food per day? We\'ll build meals within this limit.',
+    html:`<div class="ob-grid">
+      <div class="form-group"><label class="form-label">Currency</label>
+        <div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <select class="form-input" id="obCurrency" style="padding-left:2.6rem;cursor:pointer;-webkit-appearance:none">
+          <option value="INR">\u20B9 INR (Indian Rupee)</option>
+          <option value="USD">$ USD (US Dollar)</option>
+          <option value="EUR">\u20AC EUR (Euro)</option>
+          <option value="GBP">\u00A3 GBP (British Pound)</option>
+          <option value="JPY">\u00A5 JPY (Japanese Yen)</option>
+          <option value="CNY">\u00A5 CNY (Chinese Yuan)</option>
+          <option value="BDT">\u09F3 BDT (Bangladeshi Taka)</option>
+          <option value="PKR">\u20A8 PKR (Pakistani Rupee)</option>
+          <option value="LKR">\u20A8 LKR (Sri Lankan Rupee)</option>
+          <option value="NGN">\u20A6 NGN (Nigerian Naira)</option>
+          <option value="KES">KES (Kenyan Shilling)</option>
+          <option value="EGP">EGP (Egyptian Pound)</option>
+          <option value="ZAR">R ZAR (South African Rand)</option>
+          <option value="BRL">R$ BRL (Brazilian Real)</option>
+          <option value="MXN">$ MXN (Mexican Peso)</option>
+          <option value="ARS">$ ARS (Argentine Peso)</option>
+          <option value="THB">\u0E3F THB (Thai Baht)</option>
+          <option value="VND">\u20AB VND (Vietnamese Dong)</option>
+          <option value="IDR">Rp IDR (Indonesian Rupiah)</option>
+          <option value="PHP">\u20B1 PHP (Philippine Peso)</option>
+          <option value="MYR">RM MYR (Malaysian Ringgit)</option>
+          <option value="KRW">\u20A9 KRW (Korean Won)</option>
+          <option value="SAR">SAR (Saudi Riyal)</option>
+          <option value="AED">AED (UAE Dirham)</option>
+          <option value="TRY">\u20BA TRY (Turkish Lira)</option>
+          <option value="AUD">A$ AUD (Australian Dollar)</option>
+          <option value="CAD">C$ CAD (Canadian Dollar)</option>
+          <option value="CLP">$ CLP (Chilean Peso)</option>
+          <option value="COP">$ COP (Colombian Peso)</option>
+          <option value="PEN">S/ PEN (Peruvian Sol)</option>
+        </select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Daily Food Budget</label>
+        <div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+        <input class="form-input" id="obBudget" type="number" placeholder="e.g. 300"/></div>
+      </div>
+    </div>
+    <p style="font-size:.65rem;color:var(--muted);margin-top:.5rem">How much you spend on food daily. We\'ll plan meals within this.</p>`
+  },
+  {
+    tag:'Step 3 of 5 &middot; Diet',
+    title:'What do you<br><em>not eat?</em>',
+    sub:'Select all that apply. We\'ll make sure your plan avoids these.',
+    html:`<div style="margin-bottom:1rem">
+      <label class="form-label" style="margin-bottom:.6rem;display:block">I don\'t eat...</label>
+      <div class="ob-radio-group" style="gap:.5rem">
+        <input type="checkbox" id="dBeef" class="ob-radio" value="beef"><label for="dBeef" class="ob-radio-label">Beef</label>
+        <input type="checkbox" id="dPork" class="ob-radio" value="pork"><label for="dPork" class="ob-radio-label">Pork</label>
+        <input type="checkbox" id="dChicken" class="ob-radio" value="chicken"><label for="dChicken" class="ob-radio-label">Chicken</label>
+        <input type="checkbox" id="dMutton" class="ob-radio" value="mutton"><label for="dMutton" class="ob-radio-label">Mutton / Goat</label>
+        <input type="checkbox" id="dSeafood" class="ob-radio" value="seafood"><label for="dSeafood" class="ob-radio-label">Seafood / Fish</label>
+        <input type="checkbox" id="dEggs" class="ob-radio" value="eggs"><label for="dEggs" class="ob-radio-label">Eggs</label>
+        <input type="checkbox" id="dDairy" class="ob-radio" value="dairy"><label for="dDairy" class="ob-radio-label">Dairy</label>
+      </div>
+      <p style="font-size:.62rem;color:var(--muted);margin-top:.8rem">Leave all unchecked if you eat everything</p>
+    </div>`
+  },
+  {
+    tag:'Step 4 of 5 &middot; Allergies',
+    title:'Any food<br><em>allergies?</em>',
+    sub:'Select any allergens you need to avoid. We take this seriously.',
+    html:`<div style="margin-bottom:1rem">
+      <label class="form-label" style="margin-bottom:.6rem;display:block">I\'m allergic to...</label>
+      <div class="ob-radio-group" style="gap:.5rem">
+        <input type="checkbox" id="aPeanut" class="ob-radio" value="peanut"><label for="aPeanut" class="ob-radio-label">Peanuts</label>
+        <input type="checkbox" id="aTreenut" class="ob-radio" value="tree_nut"><label for="aTreenut" class="ob-radio-label">Tree Nuts</label>
+        <input type="checkbox" id="aMilk" class="ob-radio" value="milk"><label for="aMilk" class="ob-radio-label">Milk / Lactose</label>
+        <input type="checkbox" id="aGluten" class="ob-radio" value="gluten"><label for="aGluten" class="ob-radio-label">Gluten / Wheat</label>
+        <input type="checkbox" id="aSoy" class="ob-radio" value="soy"><label for="aSoy" class="ob-radio-label">Soy</label>
+        <input type="checkbox" id="aShellfish" class="ob-radio" value="shellfish"><label for="aShellfish" class="ob-radio-label">Shellfish</label>
+        <input type="checkbox" id="aEgg" class="ob-radio" value="egg"><label for="aEgg" class="ob-radio-label">Eggs</label>
+        <input type="checkbox" id="aSesame" class="ob-radio" value="sesame"><label for="aSesame" class="ob-radio-label">Sesame</label>
+      </div>
+      <p style="font-size:.62rem;color:var(--muted);margin-top:.8rem">Leave all unchecked if you have no allergies</p>
+    </div>`
+  },
+  {
+    tag:'Step 5 of 5 &middot; Country',
+    title:'Where in the<br><em>world are you?</em>',
+    sub:'Your plan uses locally available, culturally familiar ingredients so it actually sticks.',
+    useCustomSelect:true
+  }
+];
+
+let curStep=0;
+function startOnboard(){
+  obData.name=document.getElementById('signupName')?.value||'User';
+  curStep=0;document.getElementById('onboardOverlay').classList.add('show');renderStep();
+}
+
+function collectStepData(){
+  if(curStep===0){
+    obData.age=parseInt(document.getElementById('obAge')?.value)||28;
+    obData.weight=parseFloat(document.getElementById('obWeight')?.value)||72;
+    obData.height=parseFloat(document.getElementById('obHeight')?.value)||170;
+    obData.sex=document.querySelector('input[name="sex"]:checked')?.value||'male';
+    obData.activity=document.querySelector('input[name="activity"]:checked')?.value||'lightly_active';
+  } else if(curStep===1){
+    obData.dailyBudget=parseFloat(document.getElementById('obBudget')?.value)||0;
+    obData.selectedCurrency=document.getElementById('obCurrency')?.value||'INR';
+  } else if(curStep===2){
+    obData.eats_beef=!document.getElementById('dBeef')?.checked;
+    obData.eats_pork=!document.getElementById('dPork')?.checked;
+    obData.eats_chicken=!document.getElementById('dChicken')?.checked;
+    obData.eats_mutton=!document.getElementById('dMutton')?.checked;
+    obData.eats_seafood=!document.getElementById('dSeafood')?.checked;
+    obData.eats_eggs=!document.getElementById('dEggs')?.checked;
+    const noMeat=!obData.eats_beef&&!obData.eats_pork&&!obData.eats_chicken&&!obData.eats_mutton&&!obData.eats_seafood;
+    obData.dietary=[];
+    if(noMeat&&!obData.eats_eggs) obData.dietary.push('VEGAN');
+    else if(noMeat) obData.dietary.push('VEG');
+    if(!obData.eats_pork) obData.dietary.push('HALAL');
+  } else if(curStep===3){
+    obData.allergens=[];
+    document.querySelectorAll('#onboardCard input[type="checkbox"]:checked').forEach(cb=>{
+      obData.allergens.push(cb.value);
+    });
+  } else if(curStep===4){
+    obData.country=selectedCountry;
+  }
+}
+
+function renderStep(){
+  const s=steps[curStep];const total=steps.length;
+  const progPct=Math.round(((curStep+1)/total)*100);
+  const dots=steps.map((_,i)=>'<div class="ob-step-dot '+(i===curStep?'active':i<curStep?'done':'')+'"></div>').join('');
+  const isLast=curStep===total-1;
+  const backBtn=curStep>0?'<button class="btn-ob-back" onclick="prevStep()">&#8592; Back</button>':'<p class="ob-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Private &amp; never shared</p>';
+  const nextLabel=isLast?'Build My Plan &#10022;':'Continue';
+  const nextAction=isLast?'finishOnboard()':'nextStep()';
+
+  document.getElementById('onboardCard').innerHTML=
+    '<div class="ob-progress-wrap"><div class="ob-progress-track"><div class="ob-progress-fill" style="width:'+progPct+'%"></div></div><div class="ob-step-row">'+dots+'</div></div>'+
+    '<div class="ob-step-content"><p class="ob-tag">'+s.tag+'</p><h2 class="ob-title">'+s.title+'</h2><p class="ob-sub">'+s.sub+'</p>'+
+    (s.useCustomSelect?'<div id="csMount"></div>':s.html)+
+    '<div class="ob-actions">'+backBtn+'<button class="btn-ob-next" onclick="'+nextAction+'">'+nextLabel+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>'+
+    '<div class="ob-loading" id="obLoading"><div class="ob-spinner"></div><div class="ob-loading-text">Crafting your personalised plan&hellip;<br>This takes about a minute.</div></div>';
+
+  if(s.useCustomSelect){
+    const mount=document.getElementById('csMount');
+    const fg=document.createElement('div');fg.className='form-group';
+    const lbl=document.createElement('label');lbl.className='form-label';lbl.textContent='Your Region';
+    fg.appendChild(lbl);fg.appendChild(buildCustomSelect('Select your region\u2026'));mount.appendChild(fg);
+  }
+  attachHover();
+}
+
+function nextStep(){collectStepData();if(curStep<steps.length-1){curStep++;renderStep();}}
+function prevStep(){collectStepData();if(curStep>0){curStep--;renderStep();}}
+
+async function finishOnboard(){
+  collectStepData();
+  const r = obData.country || {id:1, iso2:'IN', ppp:24.13, curr:'INR', cont:'Asia', name:'India'};
+  const dailyBudget = obData.dailyBudget || 300;
+  const profile = {
+    name: obData.name || 'User',
+    age: obData.age || 28,
+    weight_kg: obData.weight || 72,
+    height_cm: obData.height || 170,
+    sex: obData.sex || 'male',
+    activity_level: obData.activity || 'lightly_active',
+    country_iso2: r.iso2 || 'IN',
+    country_id: r.id || 1,
+    ppp_factor: r.ppp || 24.13,
+    currency_code: obData.selectedCurrency || r.curr || 'INR',
+    continent: r.cont || 'Asia',
+    city_tier: 'METRO',
+    daily_budget_local: dailyBudget,
+    daily_budget_usd: dailyBudget / (r.ppp || 24.13),
+    dietary_restrictions: obData.dietary || [],
+    allergens: obData.allergens || [],
+    eats_beef: !!obData.eats_beef,
+    eats_pork: !!obData.eats_pork,
+    eats_chicken: !!obData.eats_chicken,
+    eats_mutton: !!obData.eats_mutton,
+    eats_seafood: !!obData.eats_seafood,
+    eats_eggs: !!obData.eats_eggs,
+    region_label: r.name || 'India',
+    equipment: ['GAS_STOVE'],
+    created: Date.now()
+  };
+
+  localStorage.setItem('vitae-profile', JSON.stringify(profile));
+  console.log('Profile saved to localStorage. Generating plan...');
+
+  // Show simple loading state
+  const overlay = document.getElementById('onboardOverlay');
+  if (overlay) {
+    const card = overlay.querySelector('.ob-card, #onboardCard');
+    if (card) card.innerHTML = '<div style="text-align:center;padding:2rem"><div style="font-size:1rem;color:var(--coral);margin-bottom:1rem">Building your plan...</div><div style="font-size:.75rem;color:var(--muted)">This takes 2-3 minutes. Please wait.</div></div>';
+  }
+
+  // Call the API
+  const requestBody = {
+    weight_kg: profile.weight_kg,
+    height_cm: profile.height_cm,
+    age: profile.age,
+    sex: profile.sex,
+    activity_level: profile.activity_level,
+    country_id: profile.country_id,
+    country_iso2: profile.country_iso2,
+    city_tier: profile.city_tier,
+    daily_calorie_target: 2000,
+    daily_budget_local: profile.daily_budget_local,
+    daily_budget_usd: profile.daily_budget_usd,
+    currency_code: profile.currency_code,
+    ppp_factor: profile.ppp_factor,
+    continent: profile.continent,
+    dietary_restrictions: profile.dietary_restrictions,
+    allergens: profile.allergens,
+    eats_beef: profile.eats_beef,
+    eats_pork: profile.eats_pork,
+    eats_chicken: profile.eats_chicken,
+    eats_mutton: profile.eats_mutton,
+    eats_seafood: profile.eats_seafood,
+    eats_eggs: profile.eats_eggs,
+    equipment: profile.equipment,
+    ethnicity: null,
+    medical_conditions: []
+  };
+
+  console.log('Calling API...');
+  console.log('Calling API at:', window.location.origin + '/api/weekly-program');
+  console.log('Request:', JSON.stringify(requestBody).substring(0, 300));
+
+  try {
+    const resp = await fetch(window.location.origin + '/api/weekly-program', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(requestBody)
+    });
+    console.log('API response status:', resp.status);
+    if (!resp.ok) {
+      const errText = await resp.text();
+      console.error('API error:', errText);
+      alert('API Error: ' + errText.substring(0, 200));
+      return;
+    }
+    const data = await resp.json();
+    console.log('Plan received! Days:', data.days ? data.days.length : 'none');
+    localStorage.setItem('vitae-program', JSON.stringify(data));
+    console.log('Plan ready! Redirecting...');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+  } catch(e) {
+    console.error('Fetch failed:', e.message);
+    alert('Connection failed: ' + e.message);
+  }
+}
+</script>
+<script>
+async function doSignIn(){
+  const email=document.querySelector('#panelLogin input[type="email"]').value;
+  const pass=document.querySelector('#panelLogin input[type="password"]').value;
+  if(!email||!pass){alert('Please enter email and password');return;}
+  const btn=document.querySelector('#panelLogin .btn-full');
+  const origHTML=btn.innerHTML;btn.textContent='Signing in...';btn.disabled=true;
+  const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error){alert('Sign in failed: '+error.message);btn.innerHTML=origHTML;btn.disabled=false;return;}
+  localStorage.setItem('vitae-auth',JSON.stringify({id:data.user.id,email:data.user.email}));
+  // Check if user has a profile already
+  const{data:prof,error:profErr}=await sb.from('user_profiles').select('*').eq('id',data.user.id).maybeSingle();
+  if(prof){
+    localStorage.setItem('vitae-profile',JSON.stringify(prof));
+    // Check if we have a cached program
+    if(localStorage.getItem('vitae-program')){
+      window.location.href='dashboard.html';
+    } else {
+      // Need to generate plan - go to dashboard which will prompt
+      window.location.href='dashboard.html';
+    }
+  } else {
+    // No profile - start onboarding
+    obData.name=data.user.user_metadata?.name||email.split('@')[0];
+    window._authUser=data.user;
+    curStep=0;document.getElementById('onboardOverlay').classList.add('show');renderStep();
+  }
+}
+async function doSignUp(){
+  const name=document.getElementById('signupName').value||'User';
+  const email=document.querySelector('#panelSignup input[type="email"]').value;
+  const pass=document.querySelector('#panelSignup input[type="password"]').value;
+  if(!email||!pass){alert('Please enter all fields');return;}
+  if(pass.length<6){alert('Password must be at least 6 characters');return;}
+  const btn=document.querySelector('#panelSignup .btn-full');
+  const origHTML=btn.innerHTML;btn.textContent='Creating account...';btn.disabled=true;
+  const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name:name}}});
+  if(error){alert('Sign up failed: '+error.message);btn.innerHTML=origHTML;btn.disabled=false;return;}
+  // Account created - show success and switch to sign in
+  btn.innerHTML=origHTML;btn.disabled=false;
+  alert('Account created successfully! Please sign in.');
+  // Switch to sign in tab and pre-fill email
+  switchTab('login');
+  document.querySelector('#panelLogin input[type="email"]').value=email;
+  document.querySelector('#panelLogin input[type="password"]').focus();
+}
+</script>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+  <span class="tt-moon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+  <span class="tt-sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+</button>
+<script>
+(function(){if(localStorage.getItem('vitae-theme')==='light')document.documentElement.classList.add('light');
+document.getElementById('themeToggle').addEventListener('click',function(){var isLight=document.documentElement.classList.toggle('light');localStorage.setItem('vitae-theme',isLight?'light':'dark');});})();
+</script>
+</body>
+</html>

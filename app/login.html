@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VITAE — Sign In</title>
+<script>if(localStorage.getItem("vitae-theme")==="light")document.documentElement.classList.add("light")</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --coral:#E05C42;--coral-lt:#F07460;--coral-dk:#C44830;
+  --black:#0C0B09;--dark:#141210;--card:#1A1814;
+  --gold:#C9A84C;--gold-lt:#E8C96A;
+  --white:#FFFAF5;--white-dim:#F5EDE0;
+  --muted:rgba(255,250,245,.45);--border:rgba(255,250,245,.1);
+  --radius:14px;--radius-lg:24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:none;min-height:100vh;display:flex;flex-direction:column}
+.cursor{position:fixed;width:12px;height:12px;background:var(--coral);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid var(--coral-lt);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .15s,height .15s;opacity:.5}
+.cursor.hover{width:20px;height:20px;background:var(--gold)}
+.cursor-ring.hover{width:52px;height:52px;border-color:var(--gold);opacity:.7}
+.auth-wrap{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-left{background:var(--dark);display:flex;flex-direction:column;justify-content:space-between;padding:3rem;position:relative;overflow:hidden;border-right:1px solid var(--border)}
+.auth-left::before{content:'';position:absolute;top:-120px;right:-120px;width:500px;height:500px;background:radial-gradient(circle,rgba(224,92,66,.18),transparent 65%);border-radius:50%;pointer-events:none;animation:blobFloat 8s ease-in-out infinite}
+.auth-left::after{content:'';position:absolute;bottom:-80px;left:-80px;width:320px;height:320px;background:radial-gradient(circle,rgba(201,168,76,.12),transparent 65%);border-radius:50%;pointer-events:none;animation:blobFloat 11s ease-in-out infinite reverse}
+@keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.04)}}
+.al-logo{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--white);text-decoration:none}
+.al-logo span{color:var(--coral);font-style:italic}
+.al-content{position:relative;z-index:1}
+.al-tag{font-size:.58rem;letter-spacing:.45em;text-transform:uppercase;color:var(--coral-lt);margin-bottom:1.2rem;display:flex;align-items:center;gap:.6rem}
+.al-tag::before{content:'';width:24px;height:1.5px;background:var(--coral)}
+.al-headline{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:700;line-height:1.1;margin-bottom:1.2rem}
+.al-headline em{color:var(--coral);font-style:italic}
+.al-desc{font-size:.8rem;line-height:1.85;color:var(--muted);max-width:340px}
+.al-stats{display:flex;gap:2rem;flex-wrap:wrap}
+.al-stat{display:flex;flex-direction:column;gap:.25rem}
+.al-stat-val{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--white)}
+.al-stat-val span{color:var(--coral)}
+.al-stat-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.auth-right{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 4rem;position:relative;overflow:hidden}
+.auth-right::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(224,92,66,.04),transparent 55%)}
+.auth-card{width:100%;max-width:420px;position:relative;z-index:1;animation:fadeUp .7s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.auth-tabs{display:flex;background:rgba(255,250,245,.04);border:1px solid var(--border);border-radius:50px;padding:4px;margin-bottom:2.5rem}
+.auth-tab{flex:1;text-align:center;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.65rem 1rem;border-radius:50px;cursor:pointer;transition:all .3s;color:var(--muted);border:none;background:transparent;font-family:'DM Sans',sans-serif}
+.auth-tab.active{background:var(--coral);color:var(--white);box-shadow:0 4px 20px rgba(224,92,66,.4)}
+.auth-panel{display:none}
+.auth-panel.active{display:block;animation:fadeUp .4s ease both}
+.form-group{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.2rem}
+.form-label{font-size:.58rem;letter-spacing:.35em;text-transform:uppercase;color:var(--coral-lt)}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:rgba(255,250,245,.3);pointer-events:none;display:flex;align-items:center}
+.input-icon svg{width:14px;height:14px}
+.form-input{width:100%;background:rgba(255,250,245,.05);border:1.5px solid var(--border);border-radius:var(--radius);padding:.85rem 1rem .85rem 2.6rem;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:400;outline:none;transition:border-color .3s,background .3s,box-shadow .3s;cursor:text}
+.form-input::placeholder{color:rgba(255,250,245,.2)}
+.form-input:focus{border-color:var(--coral);background:rgba(224,92,66,.05);box-shadow:0 0 0 3px rgba(224,92,66,.1),0 0 20px rgba(224,92,66,.06)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.btn-full{width:100%;background:var(--coral);color:var(--white);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;padding:1rem 1.5rem;border-radius:50px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.7rem;transition:transform .3s,box-shadow .3s;margin-top:1.5rem}
+.btn-full:hover{transform:scale(1.03);box-shadow:0 10px 35px rgba(224,92,66,.45)}
+.btn-full svg{width:16px;height:16px}
+.auth-foot{font-size:.7rem;color:var(--muted);text-align:center;margin-top:1.5rem}
+.auth-foot a{color:var(--coral-lt);text-decoration:none;transition:color .3s}
+.auth-foot a:hover{color:var(--coral)}
+.forgot{font-size:.65rem;color:var(--muted);text-align:right;cursor:pointer;transition:color .3s;display:block;margin-top:.4rem}
+.forgot:hover{color:var(--coral-lt)}
+.onboard-overlay{position:fixed;inset:0;background:var(--black);z-index:500;display:flex;align-items:center;justify-content:center;padding:2rem;opacity:0;pointer-events:none;transition:opacity .5s}
+.onboard-overlay.show{opacity:1;pointer-events:all}
+.onboard-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:3rem 3rem 2.5rem;max-width:560px;width:100%;position:relative;overflow:hidden}
+.onboard-card::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(224,92,66,.12),transparent 65%);border-radius:50%;pointer-events:none}
+@keyframes obCardIn{from{opacity:0;transform:scale(.95) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.onboard-overlay.show .onboard-card{animation:obCardIn .45s cubic-bezier(.34,1.2,.64,1) both}
+.ob-step-row{display:flex;align-items:center;gap:.5rem;margin-bottom:2rem}
+.ob-step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background .3s,transform .3s}
+.ob-step-dot.active{background:var(--coral);transform:scale(1.3)}
+.ob-step-dot.done{background:var(--gold)}
+.ob-tag{font-size:.58rem;letter-spacing:.4em;text-transform:uppercase;color:var(--coral);margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.ob-tag::after{content:'';width:20px;height:1.5px;background:var(--coral)}
+.ob-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;line-height:1.2;margin-bottom:.6rem}
+.ob-title em{color:var(--coral);font-style:italic}
+.ob-sub{font-size:.75rem;color:var(--muted);line-height:1.8;margin-bottom:2rem}
+.ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ob-grid.three{grid-template-columns:1fr 1fr 1fr}
+.ob-actions{display:flex;align-items:center;justify-content:space-between;margin-top:2rem;flex-wrap:wrap;gap:1rem}
+.btn-ob-next{background:var(--coral);color:var(--white);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.8rem 2rem;border-radius:50px;border:none;cursor:pointer;display:flex;align-items:center;gap:.6rem;transition:transform .3s,box-shadow .3s}
+.btn-ob-next:hover{transform:scale(1.05);box-shadow:0 8px 28px rgba(224,92,66,.4)}
+.btn-ob-next svg{width:14px;height:14px}
+.btn-ob-back{background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--border);padding:.8rem 1.6rem;border-radius:50px;cursor:pointer;transition:all .3s}
+.btn-ob-back:hover{border-color:rgba(255,250,245,.3);color:var(--white)}
+.ob-note{font-size:.62rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+.ob-note svg{color:var(--coral);width:12px;height:12px}
+.ob-progress-wrap{margin-bottom:1.8rem}
+.ob-progress-track{height:3px;background:rgba(255,250,245,.08);border-radius:3px;overflow:hidden;margin-bottom:.8rem}
+.ob-progress-fill{height:100%;background:linear-gradient(to right,var(--coral),var(--coral-lt));border-radius:3px;transition:width .5s cubic-bezier(.34,1.2,.64,1)}
+@keyframes obSlideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.ob-step-content{animation:obSlideIn .35s cubic-bezier(.25,.46,.45,.94) both}
+.custom-select{position:relative;width:100%}
+.cs-trigger{width:100%;background:rgba(255,250,245,.05);border:1.5px solid var(--border);border-radius:var(--radius);padding:.85rem 2.8rem .85rem 2.6rem;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:400;outline:none;cursor:pointer;transition:border-color .3s,background .3s,box-shadow .3s;text-align:left;display:flex;align-items:center;gap:.6rem}
+.cs-trigger:hover{border-color:rgba(224,92,66,.4);background:rgba(224,92,66,.04)}
+.cs-trigger.open{border-color:var(--coral);background:rgba(224,92,66,.06);box-shadow:0 0 0 3px rgba(224,92,66,.1)}
+.cs-placeholder{color:rgba(255,250,245,.2);font-size:.9rem}
+.cs-value{color:var(--white);font-size:.9rem}
+.cs-arrow{position:absolute;right:.9rem;top:50%;transform:translateY(-50%);pointer-events:none;color:rgba(255,250,245,.35);transition:transform .3s,color .3s}
+.cs-trigger.open .cs-arrow{transform:translateY(-50%) rotate(180deg);color:var(--coral-lt)}
+.cs-arrow svg{width:14px;height:14px}
+.cs-dropdown{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid rgba(224,92,66,.25);border-radius:var(--radius);z-index:200;overflow:hidden;max-height:0;opacity:0;transform:translateY(-8px);transition:max-height .35s cubic-bezier(.25,.46,.45,.94),opacity .25s,transform .25s;pointer-events:none;box-shadow:0 16px 48px rgba(0,0,0,.5)}
+.cs-dropdown.open{max-height:260px;opacity:1;transform:translateY(0);pointer-events:all;overflow-y:auto}
+.cs-dropdown::-webkit-scrollbar{width:4px}
+.cs-dropdown::-webkit-scrollbar-track{background:transparent}
+.cs-dropdown::-webkit-scrollbar-thumb{background:rgba(224,92,66,.3);border-radius:4px}
+.cs-group-label{font-size:.5rem;letter-spacing:.4em;text-transform:uppercase;color:var(--coral-lt);padding:.7rem 1rem .3rem;font-weight:600;background:rgba(224,92,66,.04)}
+.cs-option{padding:.65rem 1rem;font-size:.88rem;color:var(--muted);cursor:pointer;transition:background .15s,color .15s,padding-left .2s}
+.cs-option:hover{background:rgba(224,92,66,.1);color:var(--white);padding-left:1.3rem}
+.cs-option.selected{color:var(--coral-lt);background:rgba(224,92,66,.07)}
+/* radio group styling */
+.ob-radio-group{display:flex;gap:.6rem;flex-wrap:wrap}
+.ob-radio{display:none}
+.ob-radio-label{padding:.55rem 1.2rem;border:1.5px solid var(--border);border-radius:50px;font-size:.75rem;font-weight:500;color:var(--muted);cursor:pointer;transition:all .3s}
+.ob-radio:checked+.ob-radio-label{background:rgba(224,92,66,.15);border-color:var(--coral);color:var(--coral-lt)}
+.ob-radio-label:hover{border-color:rgba(224,92,66,.4);color:var(--white)}
+/* loading spinner */
+.ob-loading{display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:3rem}
+.ob-loading.show{display:flex}
+.ob-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--coral);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ob-loading-text{font-size:.8rem;color:var(--muted);text-align:center}
+@media(max-width:900px){.auth-wrap{grid-template-columns:1fr}.auth-left{display:none}.auth-right{padding:2.5rem 1.5rem}.form-row{grid-template-columns:1fr}.ob-grid{grid-template-columns:1fr}.ob-grid.three{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.onboard-card{padding:2rem 1.5rem}}
+
+/* ══ LIGHT MODE ══ */
+html.light{--black:#F4F9FF;--dark:#D8ECFF;--card:#FFFFFF;--card2:#EEF6FF;--coral:#3D9BE9;--coral-lt:#65B5F0;--coral-dk:#1A6DB5;--white:#0F2D48;--white-dim:#1E4A6A;--muted:rgba(15,45,72,.48);--border:rgba(61,155,233,.2);--gold:#C9A84C;--gold-lt:#E8C96A}
+html.light body{background:linear-gradient(160deg,#F4F9FF 0%,#ECF5FF 100%);color:#0F2D48}
+html.light .cursor{background:#3D9BE9}
+html.light .cursor-ring{border-color:#65B5F0}
+html.light .cursor.hover{background:#1A6DB5}
+html.light .auth-left{background:linear-gradient(180deg,#D8ECFF 0%,#C8E3FF 100%);border-color:rgba(61,155,233,.2)}
+html.light .al-logo,.html.light .tn-logo{color:#0F2D48}
+html.light .al-tag{color:#3D9BE9}
+html.light .al-headline,.html.light .al-stat-val{color:#0F2D48!important}
+html.light .al-stat-val span{color:#3D9BE9}
+html.light .al-desc,.html.light .al-stat-label{color:rgba(15,45,72,.5)}
+html.light .auth-right::before{background:radial-gradient(ellipse at 70% 30%,rgba(61,155,233,.07),transparent 55%)}
+html.light .auth-tabs{background:rgba(61,155,233,.06);border-color:rgba(61,155,233,.18)}
+html.light .auth-tab{color:rgba(15,45,72,.5)}
+html.light .auth-tab.active{background:#3D9BE9;color:#fff}
+html.light .form-label{color:#3D9BE9}
+html.light .form-input,.html.light .cs-trigger{background:rgba(61,155,233,.06);border-color:rgba(61,155,233,.22);color:#0F2D48}
+html.light .form-input::placeholder,.html.light .cs-placeholder{color:rgba(15,45,72,.32)}
+html.light .form-input:focus,.html.light .cs-trigger.open{border-color:#3D9BE9;background:rgba(61,155,233,.09);box-shadow:0 0 0 3px rgba(61,155,233,.14)}
+html.light .btn-full,.html.light .btn-ob-next{background:#3D9BE9;color:#fff}
+html.light .auth-foot{color:rgba(15,45,72,.5)}
+html.light .auth-foot a{color:#3D9BE9}
+html.light .forgot{color:rgba(15,45,72,.45)}
+html.light .onboard-overlay{background:rgba(238,246,255,.96)}
+html.light .onboard-card{background:#FFFFFF;border-color:rgba(61,155,233,.18);box-shadow:0 20px 60px rgba(61,155,233,.15)}
+html.light .ob-tag{color:#3D9BE9}
+html.light .ob-step-dot.active{background:#3D9BE9}
+html.light .ob-progress-fill{background:linear-gradient(to right,#3D9BE9,#65B5F0)}
+html.light .ob-sub,.html.light .ob-note{color:rgba(15,45,72,.5)}
+html.light .cs-dropdown{background:#F4F9FF;border-color:rgba(61,155,233,.22)}
+html.light .cs-option{color:rgba(15,45,72,.65)}
+html.light .cs-option:hover{background:rgba(61,155,233,.09);color:#0F2D48}
+html.light .cs-group-label{color:#3D9BE9;background:rgba(61,155,233,.06)}
+html.light .ob-radio-label{border-color:rgba(61,155,233,.2);color:rgba(15,45,72,.5)}
+html.light .ob-radio:checked+.ob-radio-label{background:rgba(61,155,233,.12);border-color:#3D9BE9;color:#1A6DB5}
+html.light .ob-radio-label:hover{border-color:rgba(61,155,233,.4);color:#0F2D48}
+html.light .ob-spinner{border-color:rgba(61,155,233,.2);border-top-color:#3D9BE9}
+.theme-toggle{position:fixed;bottom:1.8rem;right:1.8rem;z-index:9990;width:50px;height:50px;border-radius:50%;background:var(--coral);border:2px solid rgba(255,255,255,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s,background .4s}
+.theme-toggle:hover{transform:scale(1.15) rotate(8deg);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.theme-toggle .tt-moon,.theme-toggle .tt-sun{position:absolute;transition:opacity .35s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+.theme-toggle .tt-moon{opacity:1;transform:rotate(0deg) scale(1)}
+.theme-toggle .tt-sun{opacity:0;transform:rotate(90deg) scale(.5)}
+html.light .theme-toggle .tt-moon{opacity:0;transform:rotate(-90deg) scale(.5)}
+html.light .theme-toggle .tt-sun{opacity:1;transform:rotate(0deg) scale(1)}
+html.light .theme-toggle{background:#3D9BE9;border-color:rgba(255,255,255,.5);box-shadow:0 4px 24px rgba(61,155,233,.35)}
+</style>
+</head>
+<body>
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<div class="auth-wrap">
+  <div class="auth-left">
+    <a href="index.html" class="al-logo">VIT<span>AE</span></a>
+    <div class="al-content">
+      <p class="al-tag">Your wellness starts here</p>
+      <h2 class="al-headline">A plan as<br>unique as <em>you are.</em></h2>
+      <p class="al-desc">Budget-aware, region-conscious, and built for the life you actually live — not the one on a magazine cover.</p>
+    </div>
+    <div class="al-stats">
+      <div class="al-stat"><span class="al-stat-val">4<span>+</span></span><span class="al-stat-label">Inputs</span></div>
+      <div class="al-stat"><span class="al-stat-val">1<span>&times;</span></span><span class="al-stat-label">Complete plan</span></div>
+      <div class="al-stat"><span class="al-stat-val">&infin;</span><span class="al-stat-label">Better days</span></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Create Account</button>
+      </div>
+
+      <div class="auth-panel active" id="panelLogin">
+        <div class="form-group"><label class="form-label">Email</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span><input class="form-input" type="email" placeholder="you@example.com"/></div></div>
+        <div class="form-group"><label class="form-label">Password</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><input class="form-input" type="password" placeholder="Your password"/></div><a class="forgot" href="#">Forgot password?</a></div>
+        <button class="btn-full" onclick="window.location.href='dashboard.html'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>Sign In</button>
+        <div class="auth-foot">New here? <a href="#" onclick="switchTab('signup');return false">Create a free account &rarr;</a></div>
+      </div>
+
+      <div class="auth-panel" id="panelSignup">
+        <div class="form-group"><label class="form-label">Full Name</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><input class="form-input" id="signupName" type="text" placeholder="Arjun Sharma"/></div></div>
+        <div class="form-group"><label class="form-label">Email</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span><input class="form-input" type="email" placeholder="you@example.com"/></div></div>
+        <div class="form-group"><label class="form-label">Password</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><input class="form-input" type="password" placeholder="Create a password"/></div></div>
+        <button class="btn-full" onclick="startOnboard()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Continue to Setup</button>
+        <div class="auth-foot">Already a member? <a href="#" onclick="switchTab('login');return false">Sign in &rarr;</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="onboard-overlay" id="onboardOverlay">
+  <div class="onboard-card" id="onboardCard"></div>
+</div>
+
+<script>
+const API=window.location.origin;
+const cur=document.getElementById('cur'),ring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function animR(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animR)})();
+function attachHover(){document.querySelectorAll('a,button,input,.cs-trigger,.cs-option,.ob-radio-label').forEach(el=>{el.addEventListener('mouseenter',()=>{cur.classList.add('hover');ring.classList.add('hover')});el.addEventListener('mouseleave',()=>{cur.classList.remove('hover');ring.classList.remove('hover')})});}
+attachHover();
+
+function switchTab(t){
+  document.getElementById('tabLogin').classList.toggle('active',t==='login');
+  document.getElementById('tabSignup').classList.toggle('active',t==='signup');
+  document.getElementById('panelLogin').classList.toggle('active',t==='login');
+  document.getElementById('panelSignup').classList.toggle('active',t==='signup');
+}
+
+// ── Region data with country mappings ──
+const REGIONS=[
+  {group:'South Asia'},
+  {label:'South India',iso2:'IN',id:1,ppp:24.13,curr:'INR',cont:'Asia',eth:'south_asian'},
+  {label:'North India',iso2:'IN',id:1,ppp:24.13,curr:'INR',cont:'Asia',eth:'south_asian'},
+  {label:'East India',iso2:'IN',id:1,ppp:24.13,curr:'INR',cont:'Asia',eth:'south_asian'},
+  {label:'West India',iso2:'IN',id:1,ppp:24.13,curr:'INR',cont:'Asia',eth:'south_asian'},
+  {label:'Pakistan / Bangladesh',iso2:'PK',id:8,ppp:60.0,curr:'PKR',cont:'Asia',eth:'south_asian'},
+  {label:'Sri Lanka',iso2:'LK',id:9,ppp:80.0,curr:'LKR',cont:'Asia',eth:'south_asian'},
+  {group:'East Asia'},
+  {label:'China',iso2:'CN',id:2,ppp:4.19,curr:'CNY',cont:'Asia',eth:'east_asian'},
+  {label:'Japan / Korea',iso2:'JP',id:7,ppp:100.07,curr:'JPY',cont:'Asia',eth:'east_asian'},
+  {label:'Southeast Asia',iso2:'TH',id:10,ppp:12.0,curr:'THB',cont:'Asia',eth:'southeast_asian'},
+  {group:'Middle East / Africa'},
+  {label:'Middle East',iso2:'SA',id:20,ppp:2.0,curr:'SAR',cont:'Asia',eth:null},
+  {label:'North Africa',iso2:'EG',id:30,ppp:8.0,curr:'EGP',cont:'Africa',eth:null},
+  {label:'Sub-Saharan Africa',iso2:'NG',id:35,ppp:200.0,curr:'NGN',cont:'Africa',eth:null},
+  {group:'Europe'},
+  {label:'Mediterranean',iso2:'IT',id:32,ppp:0.7,curr:'EUR',cont:'Europe',eth:null},
+  {label:'Northern Europe',iso2:'DE',id:32,ppp:0.72,curr:'EUR',cont:'Europe',eth:null},
+  {group:'Americas'},
+  {label:'North America',iso2:'US',id:23,ppp:1.0,curr:'USD',cont:'North America',eth:null},
+  {label:'Latin America',iso2:'MX',id:25,ppp:10.0,curr:'MXN',cont:'Americas',eth:null},
+];
+
+let selectedRegion=null;
+
+function buildCustomSelect(placeholder){
+  const wrap=document.createElement('div');wrap.className='custom-select';
+  const iconSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;color:rgba(255,250,245,.3);flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>';
+  const arrowSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='cs-trigger';
+  trigger.innerHTML=iconSVG+'<span class="cs-placeholder">'+placeholder+'</span><span class="cs-arrow">'+arrowSVG+'</span>';
+  const dropdown=document.createElement('div');dropdown.className='cs-dropdown';
+  REGIONS.forEach(item=>{
+    if(item.group){const lbl=document.createElement('div');lbl.className='cs-group-label';lbl.textContent=item.group;dropdown.appendChild(lbl);}
+    else{
+      const opt=document.createElement('div');opt.className='cs-option';opt.textContent=item.label;
+      opt.addEventListener('click',()=>{
+        const ph=trigger.querySelector('.cs-placeholder,.cs-value');ph.className='cs-value';ph.textContent=item.label;
+        dropdown.querySelectorAll('.cs-option').forEach(o=>o.classList.remove('selected'));opt.classList.add('selected');
+        selectedRegion=item;closeDropdown();attachHover();
+      });
+      dropdown.appendChild(opt);
+    }
+  });
+  function openDropdown(){trigger.classList.add('open');dropdown.classList.add('open');}
+  function closeDropdown(){trigger.classList.remove('open');dropdown.classList.remove('open');}
+  trigger.addEventListener('click',e=>{e.stopPropagation();trigger.classList.contains('open')?closeDropdown():openDropdown();});
+  document.addEventListener('click',closeDropdown);
+  dropdown.addEventListener('click',e=>e.stopPropagation());
+  wrap.appendChild(trigger);wrap.appendChild(dropdown);return wrap;
+}
+
+// ── Onboarding steps (now includes sex + activity + dietary) ──
+const obData={age:null,weight:null,height:null,sex:'male',activity:'lightly_active',income:null,foodPct:null,region:null,dietary:[],eats_beef:true,eats_pork:true,eats_chicken:true,eats_mutton:true,eats_seafood:true,eats_eggs:true};
+
+const steps=[
+  {
+    tag:'Step 1 of 4 &middot; Body',
+    title:'Tell us about<br><em>your body.</em>',
+    sub:'We use this to calculate your baseline metabolic rate and ideal caloric intake.',
+    html:`<div class="ob-grid three">
+      <div class="form-group"><label class="form-label">Age</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><input class="form-input" id="obAge" type="number" placeholder="e.g. 28" min="16" max="99"/></div></div>
+      <div class="form-group"><label class="form-label">Weight (kg)</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16l-1.5 9.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 7z"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span><input class="form-input" id="obWeight" type="number" placeholder="e.g. 72"/></div></div>
+      <div class="form-group"><label class="form-label">Height (cm)</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9M17 10h-3M17 15H9M17 20h-3"/></svg></span><input class="form-input" id="obHeight" type="number" placeholder="e.g. 170"/></div></div>
+    </div>
+    <div style="margin-top:1.2rem">
+      <label class="form-label" style="margin-bottom:.5rem;display:block">Sex</label>
+      <div class="ob-radio-group">
+        <input type="radio" name="sex" value="male" id="sexM" class="ob-radio" checked><label for="sexM" class="ob-radio-label">Male</label>
+        <input type="radio" name="sex" value="female" id="sexF" class="ob-radio"><label for="sexF" class="ob-radio-label">Female</label>
+      </div>
+    </div>
+    <div style="margin-top:1rem">
+      <label class="form-label" style="margin-bottom:.5rem;display:block">Activity Level</label>
+      <div class="ob-radio-group">
+        <input type="radio" name="activity" value="sedentary" id="actS" class="ob-radio"><label for="actS" class="ob-radio-label">Sedentary</label>
+        <input type="radio" name="activity" value="lightly_active" id="actL" class="ob-radio" checked><label for="actL" class="ob-radio-label">Lightly Active</label>
+        <input type="radio" name="activity" value="moderately_active" id="actM" class="ob-radio"><label for="actM" class="ob-radio-label">Moderately Active</label>
+        <input type="radio" name="activity" value="very_active" id="actV" class="ob-radio"><label for="actV" class="ob-radio-label">Very Active</label>
+      </div>
+    </div>`
+  },
+  {
+    tag:'Step 2 of 4 &middot; Budget',
+    title:'Your honest<br><em>budget.</em>',
+    sub:'We build your plan around what you actually spend &mdash; no aspirational grocery lists.',
+    html:`<div class="ob-grid">
+      <div class="form-group"><label class="form-label">Monthly Income</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><input class="form-input" id="obIncome" type="number" placeholder="e.g. 45000"/></div></div>
+      <div class="form-group"><label class="form-label">Food Budget %</label><div class="input-wrap"><span class="input-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span><input class="form-input" id="obFoodPct" type="number" placeholder="e.g. 20" min="5" max="60"/></div></div>
+    </div>`
+  },
+  {
+    tag:'Step 3 of 4 &middot; Diet',
+    title:'Your dietary<br><em>preferences.</em>',
+    sub:'Tell us what you eat so we can build the right plan for you.',
+    html:`<div style="margin-bottom:1rem">
+      <label class="form-label" style="margin-bottom:.6rem;display:block">I eat&hellip;</label>
+      <div class="ob-radio-group" style="gap:.5rem">
+        <input type="radio" name="diet" value="everything" id="dAll" class="ob-radio" checked><label for="dAll" class="ob-radio-label">Everything</label>
+        <input type="radio" name="diet" value="no_beef" id="dNB" class="ob-radio"><label for="dNB" class="ob-radio-label">No Beef</label>
+        <input type="radio" name="diet" value="no_pork" id="dNP" class="ob-radio"><label for="dNP" class="ob-radio-label">No Pork (Halal)</label>
+        <input type="radio" name="diet" value="veg" id="dVeg" class="ob-radio"><label for="dVeg" class="ob-radio-label">Vegetarian</label>
+        <input type="radio" name="diet" value="vegan" id="dVgn" class="ob-radio"><label for="dVgn" class="ob-radio-label">Vegan</label>
+      </div>
+    </div>`
+  },
+  {
+    tag:'Step 4 of 4 &middot; Region',
+    title:'Where in the<br><em>world are you?</em>',
+    sub:'Your plan uses locally available, culturally familiar ingredients so it actually sticks.',
+    useCustomSelect:true
+  }
+];
+
+let curStep=0;
+function startOnboard(){
+  obData.name=document.getElementById('signupName')?.value||'User';
+  curStep=0;document.getElementById('onboardOverlay').classList.add('show');renderStep();
+}
+
+function collectStepData(){
+  if(curStep===0){
+    obData.age=parseInt(document.getElementById('obAge')?.value)||28;
+    obData.weight=parseFloat(document.getElementById('obWeight')?.value)||72;
+    obData.height=parseFloat(document.getElementById('obHeight')?.value)||170;
+    obData.sex=document.querySelector('input[name="sex"]:checked')?.value||'male';
+    obData.activity=document.querySelector('input[name="activity"]:checked')?.value||'lightly_active';
+  } else if(curStep===1){
+    obData.income=parseFloat(document.getElementById('obIncome')?.value)||45000;
+    obData.foodPct=parseFloat(document.getElementById('obFoodPct')?.value)||20;
+  } else if(curStep===2){
+    const diet=document.querySelector('input[name="diet"]:checked')?.value||'everything';
+    obData.dietary=[];
+    obData.eats_beef=true;obData.eats_pork=true;obData.eats_chicken=true;obData.eats_mutton=true;obData.eats_seafood=true;obData.eats_eggs=true;
+    if(diet==='no_beef'){obData.eats_beef=false;}
+    if(diet==='no_pork'){obData.eats_pork=false;obData.dietary=['HALAL'];}
+    if(diet==='veg'){obData.eats_beef=false;obData.eats_pork=false;obData.eats_chicken=false;obData.eats_mutton=false;obData.eats_seafood=false;obData.dietary=['VEG'];}
+    if(diet==='vegan'){obData.eats_beef=false;obData.eats_pork=false;obData.eats_chicken=false;obData.eats_mutton=false;obData.eats_seafood=false;obData.eats_eggs=false;obData.dietary=['VEGAN'];}
+  } else if(curStep===3){
+    obData.region=selectedRegion;
+  }
+}
+
+function renderStep(){
+  const s=steps[curStep];const total=steps.length;
+  const progPct=Math.round(((curStep+1)/total)*100);
+  const dots=steps.map((_,i)=>'<div class="ob-step-dot '+(i===curStep?'active':i<curStep?'done':'')+'"></div>').join('');
+  const isLast=curStep===total-1;
+  const backBtn=curStep>0?'<button class="btn-ob-back" onclick="prevStep()">&#8592; Back</button>':'<p class="ob-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Private &amp; never shared</p>';
+  const nextLabel=isLast?'Build My Plan &#10022;':'Continue';
+  const nextAction=isLast?'finishOnboard()':'nextStep()';
+
+  document.getElementById('onboardCard').innerHTML=
+    '<div class="ob-progress-wrap"><div class="ob-progress-track"><div class="ob-progress-fill" style="width:'+progPct+'%"></div></div><div class="ob-step-row">'+dots+'</div></div>'+
+    '<div class="ob-step-content"><p class="ob-tag">'+s.tag+'</p><h2 class="ob-title">'+s.title+'</h2><p class="ob-sub">'+s.sub+'</p>'+
+    (s.useCustomSelect?'<div id="csMount"></div>':s.html)+
+    '<div class="ob-actions">'+backBtn+'<button class="btn-ob-next" onclick="'+nextAction+'">'+nextLabel+' <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>'+
+    '<div class="ob-loading" id="obLoading"><div class="ob-spinner"></div><div class="ob-loading-text">Crafting your personalised plan&hellip;<br>This takes about a minute.</div></div>';
+
+  if(s.useCustomSelect){
+    const mount=document.getElementById('csMount');
+    const fg=document.createElement('div');fg.className='form-group';
+    const lbl=document.createElement('label');lbl.className='form-label';lbl.textContent='Your Region';
+    fg.appendChild(lbl);fg.appendChild(buildCustomSelect('Select your region\u2026'));mount.appendChild(fg);
+  }
+  attachHover();
+}
+
+function nextStep(){collectStepData();if(curStep<steps.length-1){curStep++;renderStep();}}
+function prevStep(){collectStepData();if(curStep>0){curStep--;renderStep();}}
+
+async function finishOnboard(){
+  collectStepData();
+  const r=obData.region||REGIONS.find(x=>x.iso2==='IN');
+  const dailyBudget=((obData.income||45000)*(obData.foodPct||20)/100)/30;
+
+  // Save user profile to localStorage
+  const profile={
+    name:obData.name||'User',
+    age:obData.age,weight_kg:obData.weight,height_cm:obData.height,
+    sex:obData.sex,activity_level:obData.activity,
+    country_iso2:r.iso2||'IN',country_id:r.id||1,
+    ppp_factor:r.ppp||24.13,currency_code:r.curr||'INR',
+    continent:r.cont||'Asia',ethnicity:r.eth||null,
+    city_tier:'METRO',
+    daily_budget_local:Math.round(dailyBudget),
+    dietary_restrictions:obData.dietary,
+    eats_beef:obData.eats_beef,eats_pork:obData.eats_pork,
+    eats_chicken:obData.eats_chicken,eats_mutton:obData.eats_mutton,
+    eats_seafood:obData.eats_seafood,eats_eggs:obData.eats_eggs,
+    equipment:['GAS_STOVE'],
+    region_label:r.label||'South India',
+    created:new Date().toISOString(),
+  };
+  localStorage.setItem('vitae-profile',JSON.stringify(profile));
+
+  // Show loading spinner
+  document.querySelector('.ob-step-content').style.display='none';
+  document.getElementById('obLoading').classList.add('show');
+
+  // Call the API to generate the weekly program
+  try{
+    const resp=await fetch(API+'/api/weekly-program',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        weight_kg:profile.weight_kg,height_cm:profile.height_cm,age:profile.age,
+        sex:profile.sex,activity_level:profile.activity_level,
+        country_iso2:profile.country_iso2,country_id:profile.country_id,
+        city_tier:profile.city_tier,currency_code:profile.currency_code,
+        ppp_factor:profile.ppp_factor,ethnicity:profile.ethnicity,
+        dietary_restrictions:profile.dietary_restrictions,
+        eats_beef:profile.eats_beef,eats_pork:profile.eats_pork,
+        eats_chicken:profile.eats_chicken,eats_mutton:profile.eats_mutton,
+        eats_seafood:profile.eats_seafood,eats_eggs:profile.eats_eggs,
+        daily_budget_local:profile.daily_budget_local,
+        equipment:profile.equipment,
+      })
+    });
+    const data=await resp.json();
+    localStorage.setItem('vitae-program',JSON.stringify(data));
+  }catch(e){
+    console.error('API error:',e);
+    // Dashboard will show fallback data
+  }
+
+  window.location.href='dashboard.html';
+}
+</script>
+<button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+  <span class="tt-moon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+  <span class="tt-sun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
+</button>
+<script>
+(function(){if(localStorage.getItem('vitae-theme')==='light')document.documentElement.classList.add('light');
+document.getElementById('themeToggle').addEventListener('click',function(){var isLight=document.documentElement.classList.toggle('light');localStorage.setItem('vitae-theme',isLight?'light':'dark');});})();
+</script>
+</body>
+</html>
